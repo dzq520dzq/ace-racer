@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>王牌竞速 · 平衡性分析报告（作品集样本）</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, "Microsoft YaHei", sans-serif; background: #0d1117; color: #c9d1d9; line-height: 1.8; padding: 20px; max-width: 900px; margin: 0 auto; }
+  h1 { color: #58a6ff; font-size: 26px; text-align: center; margin: 20px 0 5px; }
+  .sub { text-align: center; color: #8b949e; font-size: 13px; margin-bottom: 30px; }
+  h2 { color: #7ee787; font-size: 21px; margin: 35px 0 15px; padding-left: 12px; border-left: 4px solid #7ee787; }
+  h3 { color: #ffa657; font-size: 17px; margin: 22px 0 8px; }
+  .card { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 18px; margin: 14px 0; }
+  .card-red { border-left: 4px solid #f85149; }
+  .card-green { border-left: 4px solid #7ee787; }
+  .card-yellow { border-left: 4px solid #d29922; }
+  .card-blue { border-left: 4px solid #58a6ff; }
+  .card-purple { border-left: 4px solid #d2a8ff; }
+  .hl { background: #1c2128; padding: 2px 6px; border-radius: 4px; color: #e6edf3; font-weight: bold; }
+  .tag { display: inline-block; background: #238636; color: #fff; padding: 2px 10px; border-radius: 12px; font-size: 12px; margin: 2px; }
+  .tag-red { background: #da3633; }
+  .tag-yellow { background: #9e6a03; }
+  .tag-blue { background: #1f6feb; }
+  .tag-purple { background: #8957e5; }
+  ul, ol { margin: 8px 0 8px 22px; }
+  li { margin: 5px 0; }
+  .quote { background: #0d1117; border: 1px solid #30363d; border-left: 3px solid #d2a8ff; border-radius: 6px; padding: 12px 15px; margin: 10px 0; color: #b1bac4; font-style: italic; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+  th, td { border: 1px solid #30363d; padding: 8px 10px; text-align: left; }
+  th { background: #21262d; color: #58a6ff; }
+  .big { font-size: 16px; color: #e6edf3; }
+  .formula { background: #161b22; border: 1px dashed #58a6ff; border-radius: 8px; padding: 14px; margin: 12px 0; color: #e6edf3; }
+  .meta { font-size: 12px; color: #8b949e; text-align: center; margin-top: 40px; border-top: 1px solid #30363d; padding-top: 14px; }
+</style>
+</head>
+<body>
+
+<h1>王牌竞速 · 平衡性分析报告</h1>
+<div class="sub">游戏运营岗作品集样本 ｜ 杜明阳 ｜ 基于 S33 赛季与 2.37 公开数据 ｜ 制作于 2026-09-21</div>
+
+<div class="card card-yellow">
+  <div class="big">⚠️ 数据来源与说明</div>
+  <ul style="margin-top:8px">
+    <li>数据基于 <span class="hl">官方完整公开</span>的平衡数值整理。</li>
+    <li>S33 赛季数据与五周年、当前版本是<b>叠加</b>关系——五周年及后续版本是在 S33 基础上<b>陆续添加</b>的，一并纳入分析。</li>
+    <li>胜率 / 热度榜单<b>每天都在变</b>，本报告基于 <span class="hl">9 月 21 日最新榜单</span>来看。跟进版本请以 <b>@王牌竞速官方</b> 为准。</li>
+  </ul>
+</div>
+
+<h2>一、看平衡的三条轴：胜率 × 出场率 × 玩家点评</h2>
+<div class="formula">
+  <b>胜率</b> = 这车强不强（低于 ~48% 偏弱，高于 ~52% 偏强，50% 为理想平衡点）<br>
+  <b>出场率</b> = 玩家爱不爱用（≈ 热度；低 = 冷门 / 没人玩）<br>
+  <b>玩家点评</b> = 社区评论 / 舆情（口碑、争议点、被削被捧的呼声——回答"为什么"）<br><br>
+  <span class="hl">关键洞察：</span>胜率低 = 弱；出场率低 = 没人玩；玩家点评告诉你"为什么"。三者分开看，调整方向因此完全不同。
+</div>
+<div class="card card-purple">
+  <h3>补充：第三条轴——玩家点评（社区舆情）</h3>
+  <p style="margin-top:8px">出场率本身就约等于<b>热度</b>，所以第三条轴不是"热度"，而是<span class="hl">玩家点评</span>——把社区评论、争议、呼声收集起来，回答"为什么这车被削 / 被捧"。高热度车（哪怕胜率一般）会被反复调整，因为它影响的玩家最多；冷门弱车反而常被"轻拿轻放"。</p>
+  <ul>
+    <li><strong>热度车典型（圣骑士）：</strong>胜率偏低，但玩家基数大、出场率高——靠独特模型 + 社媒宣传起量。它的调整逻辑和冷门弱车完全不同。</li>
+    <li><strong>呼声 ≠ 强度（帕加尼）：</strong>老牌氪金车，2.0 后强度不高，但玩家呼声高，官方仍会给"芯片槽"这类手感向改动来安抚。</li>
+    <li><strong>环境 / 克制（禅 / 812）：</strong>赋能、暗夜魅影、哈迪斯等机制普及后，组队里的强度被"场外因素"打折——平衡是动态生态，不是单车静态数值。</li>
+  </ul>
+</div>
+
+<h2>二、S33 赛季真实调整数据（调整前快照）</h2>
+<table>
+  <tr><th>车辆</th><th>调整前胜率 / 出场率</th><th>诊断</th><th>官方调整方案</th></tr>
+  <tr>
+    <td><strong>火箭狐</strong></td>
+    <td>胜率 <span class="hl">39.75%</span> / 出场 <span class="hl">0.14%</span></td>
+    <td><span class="tag tag-red">双低</span> 颜值高但强度差的普通车（见第三节）</td>
+    <td>被动新增"每0.8秒获5%大招能量"（增强大招持续、抬下限）<b>＋ 增强组队解控 / 组队自保</b></td>
+  </tr>
+  <tr>
+    <td><strong>萌星凯蒂</strong></td>
+    <td>胜率 49.24% / 出场 <span class="hl">0.01%</span></td>
+    <td><span class="tag tag-yellow">冷门非弱</span> 强度接近平衡但几乎无人用</td>
+    <td>大招新增"奇数名次友方随机增益"（加趣味 / 社交）<b>＋ 增强对友方车辆的组队增益</b></td>
+  </tr>
+  <tr>
+    <td><strong>凯蒂号</strong></td>
+    <td>胜率 50.74% / 出场 0.75%</td>
+    <td><span class="tag tag-yellow">稍强冷门</span> 略强但少人玩</td>
+    <td>大招极速 +17 → <strong>+18</strong> km/h（小幅补强）</td>
+  </tr>
+  <tr>
+    <td><strong>奥迪TT RS / 爱玛晴天</strong></td>
+    <td>胜率 43.38%</td>
+    <td><span class="tag tag-red">偏弱</span> 只能"无对位、刷能量"的辅助车</td>
+    <td>大招辅助能量 18% → <strong>21%</strong>（回调）——本质是<b>对辅助玩家的心态安慰</b></td>
+  </tr>
+  <tr>
+    <td><strong>柯尼塞格 One:1</strong></td>
+    <td>胜率 <span class="hl">59.69%</span></td>
+    <td><span class="tag tag-purple">偏强</span> 但仅微调</td>
+    <td>氮气充能 32.5% → <strong>34.5%</strong>——为后面要出的 <b>飞火流星</b>（超高强度钥匙车）做的平衡铺垫</td>
+  </tr>
+  <tr>
+    <td><strong>啸风白虎（芯片）</strong></td>
+    <td>—</td>
+    <td>—</td>
+    <td>开局集气量 5000 → <strong>8000</strong>——提升该芯片<b>购买率</b>，并适配需要它"一打出来"的<b>特定阵容</b></td>
+  </tr>
+</table>
+
+<h2>三、深挖案例：火箭狐（2021 老牌礼品点车 · 我的独立诊断）</h2>
+<div class="card card-red">
+  <p class="big">数据现状：胜率 39.75% / 出场率 0.14%——"双低"，但它不是"被埋的工具车"，而是一台"颜值高、强度差"的普通车</p>
+  <p style="margin-top:8px">火箭狐是 <span class="hl">2021 年就上线的老牌礼品点车</span>。它<b>外观很帅、大招特效很酷、皮肤也好看</b>——但<span class="hl">强度其实很差，功能性也没那么强</span>。它统计上弱、玩的人少，是"叫好不叫座"的典型。</p>
+</div>
+<div class="card">
+  <h3>🔧 先把车看懂：火箭狐 vs 英菲尼迪（同源不同路）</h3>
+  <ul>
+    <li><b>长续航：</b>大招为 <span class="hl">9 秒大招</span>（英菲尼迪走的是"无限大招"）。</li>
+    <li><b>硬拐能力：</b>与英菲尼迪同源，过弯极限高。</li>
+    <li><b>英菲尼迪的强项：</b>靠<b>无限大招对位</b>；<b>隐身</b>能规避一部分锁定干扰。但它<b>怕"必定命中"和限速</b>（如超音速那一类）。</li>
+    <li><b>火箭狐的差异点：</b>开大招后能<span class="hl">解控、净化</span>——英菲怕的"必定命中 / 限速"，火箭狐开大后就不吃这套。</li>
+    <li><b>结论：</b>在<b>有些短途城市赛道，短途火箭狐比英菲更强</b>——因为英菲还要靠涡轮叠极速，起速慢。</li>
+  </ul>
+</div>
+<div class="card card-blue">
+  <h3>📌 2.34（2026/6/11）官方改动：0.8s CD · 点击涡轮生成 5% 大招</h3>
+  <p style="margin-top:8px">注意：<b>大招时长并没有被增强</b>，改动加的是"<span class="hl">大招充能</span>"——充能快了，就能<b>更频繁地放技能</b>，从而<b>抬高下限</b>；同时<b>增强组队解控 / 组队自保</b>。</p>
+</div>
+<div class="card card-green">
+  <h3>💡 如果是我，会怎么调（我的独立提案）</h3>
+  <ul>
+    <li><b>核心判断：</b>把火箭狐和英菲尼迪<b>明确区隔</b>——英菲走"长续航对位 / 无限大招"，火箭狐就走"<span class="hl">短途竞速 + 净化</span>"这条差异线。</li>
+    <li><b>方向：</b>加强短途能力、继续抬下限，让它在组排里少依赖大招、稳定吃短图。</li>
+    <li><b>具体提案：</b>① 提高<b>极速</b>——延续"每次使用涡轮，3 秒内极速 +13 → +15（甚至 +17）"；② 或像 <b>拉法 / 春风 450</b> 那样，让<b>点击涡轮（按涡轮次数）触发高频净化</b>，把"净化"做成它的招牌。</li>
+    <li><b>为什么这么改：</b>顺着官方"提下限、减大招依赖"的方向走，同时保住"颜值高 + 高续航 + 净化 + 硬拐"的特色——<b>动强度、不动机制</b>。</li>
+  </ul>
+</div>
+
+<h2>四、五周年新车与近期热门车的平衡视角</h2>
+
+<div class="card card-yellow">
+  <h3>⚠️ 先设个前提：胜率榜要"谨慎地看"</h3>
+  <p style="margin-top:8px">王牌竞速的胜率榜对玩家的参考意义有限——<span class="hl">保有量越大的车，玩家水平越参差</span>。免费送的车、或网上热度高的车（如 <b>圣骑士</b>、<b>莲花 Evija X</b>，保有量都很大），胜率会被大量新手"稀释"。</p>
+  <ul>
+    <li>看胜率，<b>取传奇车手及以上段位</b>相对更客观（钻石以上新手仍多、稀释严重）。</li>
+    <li>再叠<b>分模式占比</b>一起看：除独立的"融合乱斗"外，还要看它在<b>个人巅峰赛、组队竞速、组队排位</b>里的综合占比。</li>
+    <li>一句话：<span class="hl">胜率 ≠ 强度</span>，要"段位 + 模式 + 保有量"三个维度一起读。</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h3>🚗 布加迪 Veyron（稀世珍宝 · 钥匙珍藏）—— 已回调到正常水平</h3>
+  <p style="margin-top:6px"><b>持有量</b>：玩家持有量最高的两辆"钥匙珍藏"车之一（另一辆是莲花 Evija X）。</p>
+  <ul>
+    <li><b>近期平衡调整（削弱）：</b>
+      <ul>
+        <li>削减了它"<span class="hl">快速、有节奏地叠被动</span>"的能力；</li>
+        <li>削弱了"<b>快速起步</b>"能力；</li>
+        <li>下调了<b>极速</b>，并削了"敌方使用大招时，为自身提供氮气"的数值。</li>
+      </ul>
+    </li>
+    <li><b>结果：</b>布加迪威龙<b>回到正常水平</b>——<b>短途优势已被玛莎拉蒂、赵云取代</b>；"专精图"收窄，不再像以前那样在各专精领域都顶格。</li>
+  </ul>
+</div>
+
+<div class="card card-green">
+  <h3>🚗 莲花 Evija X（稀世珍宝 · 钥匙珍藏）—— 未调整，但需重点观察</h3>
+  <ul>
+    <li><b>近期未做平衡调整</b>，但依旧是一辆数值很高的强势车。</li>
+    <li><b>榜单：</b>近版 <span class="hl">热度榜第 14</span>、<span class="hl">胜率榜第 98</span>——胜率排名靠后，正是被"保有量大、玩家水平参差"稀释的典型（呼应上面那条前提）。</li>
+    <li><b>机制强：</b>大招动力与普通氮气动力都很高；<b>单刷大招时长 11 秒</b>、极速 +90km/h（大招「历久弥坚」无时限加速推进）。</li>
+    <li><b>我的判断：</b>无论从热度还是设计强度看，这都是<b>需要被重点观察</b>的车——后续版本的数值、排名、胜率都值得盯。</li>
+  </ul>
+</div>
+
+<div class="card card-blue">
+  <h3>🆕 狻猊（王牌补给 · 近期最受关注的新车）—— 数值不高，机制却超标</h3>
+  <ul>
+    <li><b>数值：</b>大招加速 <span class="hl">60km/h</span>——不算高。</li>
+    <li><b>但核心在：</b>对<b>自身充能 100%</b>（虽为概率触发），这是<b>很少有车能达到</b>的水平。</li>
+    <li><b>组队竞速：</b>靠"叠先机"先开出大招；队友哪怕配一个能量较弱的辅助车，也能打出好对位，且<span class="hl">给队友的增幅巨大</span>。</li>
+    <li><b>单刷：</b>靠 100% 命中大招叠先机 + 速度增益 buff，能跑出<b>堪比竞速车</b>的成绩。</li>
+    <li><b>相似车：</b>像 <b>王牌方程式 EVO</b> + <b>保时捷 Taycan</b> 的结合体，但狻猊<b>数值高得多</b>，且自身对位能力非常强。</li>
+    <li><b>我的判断：</b>先<b>观察</b>。若胜率持续偏高，就从"100% 大招"下手——砍到 <span class="hl">75% 甚至 60%</span>，或削其额外加速 / 给队友的集气能力。</li>
+  </ul>
+</div>
+
+<div class="card card-purple">
+  <h3>🆕 罗刹（王牌补给 · 天平车）—— 偏干扰的对位克制</h3>
+  <ul>
+    <li>是一辆比较平衡的、<b>偏干扰的天平车</b>。</li>
+    <li><b>混乱能力</b>能有效克制"对方多次多段充能"的车——比如 <b>游龙</b>、<b>以太</b>，对特定车的克制比较强。</li>
+  </ul>
+</div>
+
+<h2>五、2.37 平衡性调整逐车点评（2026/9/17）</h2>
+<div class="card card-blue">
+  <p class="big">2.37（9/17）这轮调整面很广，横跨机制、数值、被动与芯片。下面按车逐条过——每条都是"改动 + 我的判断"。</p>
+</div>
+
+<table>
+  <tr><th>车辆</th><th>2.37 改动（2026/9/17）</th><th>我的点评</th></tr>
+  <tr><td><strong>寒霜冰魄</strong></td><td>改机制：看似削了对"闪现车"的干扰，实则转成更强的控制</td><td>实战 / 组队里常能<b>冰到 1–2 次</b>，<span class="hl">控制力↑</span>，比单纯干扰更硬</td></tr>
+  <tr><td><strong>圣骑士</strong></td><td>增强大招动力（+8 → +10）</td><td>配<b>圣骑士芯片</b>时出弯更强，甚至能<b>平替"圣骑士 + 神剑号芯片"</b>的带法</td></tr>
+  <tr><td><strong>帕加尼 Huayra</strong></td><td>微调（芯片槽 三角 → 菱形）</td><td>抬了<b>自充能</b>与<b>单刷</b>表现</td></tr>
+  <tr><td><strong>春风 450SR</strong></td><td>效果平衡（强化涡轮极速 +50 → +45，净化移出大招）</td><td>因为<b>街头长期霸榜</b>，压一压统治力，合理</td></tr>
+  <tr><td><strong>禅</strong></td><td>调初速度 / 起步加速度，增强大招</td><td>老牌"社媒神车"，大招更稳、更能打</td></tr>
+  <tr><td><strong>法拉利 812</strong></td><td>数值加强</td><td>自从 <b>势单力薄</b> 上线后，在 <b>暗夜魅影 / 哈迪斯</b> 的克制下，812 组排出场率进一步下滑。我认为还该再<b>加强自保</b>：<span class="hl">延长"无法选中"时间</span>，别让它大招空窗期被持续锁定</td></tr>
+  <tr><td><strong>神剑号</strong>（2.36 增强）</td><td>增强</td><td>组队竞速的<b>"全能车"</b>：高频解控 + 多段大招充能 + 三种芯片加持，山路段好用</td></tr>
+  <tr><td><strong>布加迪 Divo</strong></td><td>空窗期减少</td><td>大招衔接更顺</td></tr>
+  <tr><td><strong>布加迪 黑夜之声</strong></td><td>初始速度↑、初始能量↑、大招速度↑</td><td>依据<b>"铸就巅峰"的玩家数据</b>（广泛使用）决定加强，芯片上下限都更高</td></tr>
+  <tr><td><strong>过载先锋</strong>（平民补给）</td><td>增强</td><td>减少耐久损失，发挥更充分</td></tr>
+  <tr><td><strong>小牛</strong>（平民补给）</td><td>机制大改（据说像莲花的"反向机制"）</td><td>我不太认同这个改：小牛原本"<b>速度越慢 → 速度越快</b>"的机制本身就很好，<b>应该优化而不是取消</b></td></tr>
+  <tr><td><strong>丰田 AE86</strong>（平民补给）</td><td>降低芯片要求</td><td>让<b>首个大招更快闪出</b>，平民向友好</td></tr>
+  <tr><td><strong>兰博基尼</strong></td><td>改机制</td><td>机制向调整，待观察</td></tr>
+  <tr><td><strong>大众</strong></td><td>减少耐久损失</td><td>抗压更久</td></tr>
+  <tr><td><strong>迈凯伦 720</strong></td><td>概率触发氮气增强</td><td>概率一动强度就差很多；现在配<b>赋能</b>，氮气充能与获得量都极高</td></tr>
+</table>
+
+<div class="quote">这轮看下来，策划的键盘是"<b>控强度、抬平民、稳热门</b>"三件事一起做：削了霸榜的（春风450SR），抬了保有量大的（圣骑士、布加迪黑夜之声），也给平民补给车（过载先锋/小牛/AE86）兜底。</div>
+
+<h2>六、我总结的平衡方法论</h2>
+<div class="card card-purple">
+  <ol>
+    <li><b>三轴诊断：</b>永远同时看胜率（强不强）、出场率（爱不爱玩 ≈ 热度）、玩家点评（社区舆情 / 为什么），三者分开定调。</li>
+    <li><b>根因优先：</b>弱势车先问"是数值弱还是门槛高"，前者补数值，后者降门槛。</li>
+    <li><b>保护特色：</b>调强度优先动"上限 / 触发条件 / 间隔"，少动"核心机制本体"，避免毁手感。</li>
+    <li><b>分层设计：</b>调整同时照顾硬核与中低水平玩家，让后者也能体验到核心爽感（如火箭狐抬下限、强化短途）。</li>
+    <li><b>节奏与力度：</b>平均约 <b>3 周</b>一次调整是常态；不是只有"微调"——对<b>大众玩家玩得多的车</b>，必要时做<b>合理、有效</b>的调整，甚至规模稍大的改动。节奏上倾向"<b>两次小调 → 一次大调</b>"。</li>
+  </ol>
+</div>
+
+<h2>七、运营向提案（我的运营视角）</h2>
+<div class="card card-blue">
+  <p class="big">除了看平衡，我也从<b>运营</b>角度想了几个能落地的点——每个都是"改哪里 · 怎么改 · 为什么"的结构。</p>
+</div>
+
+<div class="card card-green">
+  <h3>① 皮肤产出结构：减"人物皮肤"，加"车辆皮肤"</h3>
+  <ul>
+    <li><b>现状：</b>近年<b>人物皮肤上架太多</b>。</li>
+    <li><b>建议：</b><span class="hl">减少人物皮肤产出，加大车辆皮肤的产出</span>。</li>
+    <li><b>理由：</b>对赛车游戏来说，<b>车辆皮肤直接绑定玩家最在意的"车"</b>，是核心外观资产；人物皮肤产出过剩反而稀释了玩家的付费意愿。</li>
+  </ul>
+</div>
+
+<div class="card card-green">
+  <h3>② 日常纪念币：从"固定发放"改成"抽奖"</h3>
+  <ul>
+    <li><b>现状：</b>每日完成任务领纪念币，是固定给（如固定 30 纪念币），玩家没期待感。</li>
+    <li><b>建议：</b>改成<b>抽奖式</b>，像"每日幸运箱"（70 活跃度那个）那样——例如：<b>95%</b> → 30 纪念币、<b>4%</b> → 60 纪念币、<b>1%</b> → 300 纪念币。</li>
+    <li><b>效果：</b>用"小概率大奖"的期待感，<span class="hl">更好地激发玩家的日活</span>。</li>
+  </ul>
+</div>
+
+<div class="card card-green">
+  <h3>③ 抽奖动画：改得更好看、更有仪式感</h3>
+  <ul>
+    <li>抽幸运箱这类<b>抽奖动画需要升级</b>，做得更美观。</li>
+    <li>对标：<b>《荒野乱斗》的"星秒惊喜"</b>、<b>《CODM》的开箱</b>——用高质量的"开箱瞬间"放大获得的爽感。</li>
+  </ul>
+</div>
+
+<div class="card card-green">
+  <h3>④ 充值系统：把"双倍返利"做成独立入口</h3>
+  <ul>
+    <li><b>现状：</b>双倍返利混在福利活动里（充多少领多少），入口不显眼、刺激感弱。</li>
+    <li><b>建议：</b>像 <b>《CODM》的双倍充值</b>那样，<span class="hl">单独做一个活动入口</span>，做成"限时双倍"的强刺激。</li>
+    <li><b>效果：</b>独立入口 + 限时感 → <b>更能激起玩家的购买欲望</b>。</li>
+  </ul>
+</div>
+
+<div class="meta">
+  数据基于官方完整公开的平衡数值整理 ｜ 榜单为 2026/9/21 最新<br>
+  跟进版本请以 @王牌竞速官方 为准。
+</div>
+
+</body>
+</html>
