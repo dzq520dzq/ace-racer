@@ -3,276 +3,1616 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>王牌竞速 · 平衡性分析报告（作品集样本）</title>
+<title>王牌竞速 · AI 驱动的平衡诊断与运营方案（作品集）｜杜明阳</title>
+<meta name="description" content="AI 产品经理实习作品集：以《王牌竞速》真实车辆数据与 36 款实车/芯片高清图鉴为样本，搭建三轴平衡诊断模型、实时车库交互 Demo、LLM 舆情分析方案与可交互运营 GUI 原型。">
 <style>
+  :root {
+    --bg: #070b12;
+    --bg2: #0c121d;
+    --panel: rgba(17, 25, 40, 0.86);
+    --panel-solid: #111927;
+    --panel2: #182235;
+    --line: rgba(88, 166, 255, 0.18);
+    --line-strong: rgba(56, 189, 248, 0.45);
+    --text: #cbd5e1;
+    --strong: #f8fafc;
+    --muted: #8b9bb4;
+    --cyan: #38bdf8;
+    --neon: #00f0ff;
+    --gold: #fbbf24;
+    --orange: #fb923c;
+    --green: #34d399;
+    --red: #fb7185;
+    --purple: #c084fc;
+  }
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: -apple-system, "Microsoft YaHei", sans-serif; background: #0d1117; color: #c9d1d9; line-height: 1.8; padding: 20px; max-width: 900px; margin: 0 auto; }
-  h1 { color: #58a6ff; font-size: 26px; text-align: center; margin: 20px 0 5px; }
-  .sub { text-align: center; color: #8b949e; font-size: 13px; margin-bottom: 30px; }
-  h2 { color: #7ee787; font-size: 21px; margin: 35px 0 15px; padding-left: 12px; border-left: 4px solid #7ee787; }
-  h3 { color: #ffa657; font-size: 17px; margin: 22px 0 8px; }
-  .card { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 18px; margin: 14px 0; }
-  .card-red { border-left: 4px solid #f85149; }
-  .card-green { border-left: 4px solid #7ee787; }
-  .card-yellow { border-left: 4px solid #d29922; }
-  .card-blue { border-left: 4px solid #58a6ff; }
-  .card-purple { border-left: 4px solid #d2a8ff; }
-  .hl { background: #1c2128; padding: 2px 6px; border-radius: 4px; color: #e6edf3; font-weight: bold; }
-  .tag { display: inline-block; background: #238636; color: #fff; padding: 2px 10px; border-radius: 12px; font-size: 12px; margin: 2px; }
-  .tag-red { background: #da3633; }
-  .tag-yellow { background: #9e6a03; }
-  .tag-blue { background: #1f6feb; }
-  .tag-purple { background: #8957e5; }
-  ul, ol { margin: 8px 0 8px 22px; }
+  html { scroll-behavior: smooth; scroll-padding-top: 66px; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(56, 189, 248, 0.12), transparent),
+      linear-gradient(135deg, rgba(255,255,255,0.015) 25%, transparent 25%, transparent 50%, rgba(255,255,255,0.015) 50%, rgba(255,255,255,0.015) 75%, transparent 75%, transparent);
+    background-size: 100% 100%, 28px 28px;
+    color: var(--text);
+    line-height: 1.75;
+    font-size: 15px;
+    overflow-x: hidden;
+  }
+  a { color: var(--cyan); text-decoration: none; transition: .2s; }
+  a:hover { color: var(--neon); text-decoration: none; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+  /* Top HUD Navigation */
+  nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(7, 11, 18, 0.88);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+  }
+  nav .wrap {
+    display: flex; gap: 6px; align-items: center;
+    overflow-x: auto; white-space: nowrap; height: 56px;
+    scrollbar-width: none;
+  }
+  nav .wrap::-webkit-scrollbar { display: none; }
+  nav .brand {
+    color: var(--strong); font-weight: 800; letter-spacing: .5px;
+    margin-right: 14px; display: flex; align-items: center; gap: 8px;
+    font-size: 15px;
+  }
+  nav .brand::before {
+    content: ""; width: 8px; height: 18px;
+    background: linear-gradient(180deg, var(--neon), #2563eb);
+    transform: skewX(-18deg); display: inline-block;
+    box-shadow: 0 0 10px var(--neon);
+  }
+  nav a.lk {
+    color: var(--muted); font-size: 13px; font-weight: 500;
+    padding: 5px 12px; border-radius: 6px; border: 1px solid transparent;
+  }
+  nav a.lk:hover, nav a.lk.on {
+    color: var(--strong);
+    background: rgba(56, 189, 248, 0.12);
+    border-color: rgba(56, 189, 248, 0.35);
+  }
+
+  /* Cinematic Hero Banner */
+  .hero {
+    position: relative;
+    padding: 64px 0 36px;
+    border-bottom: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: url("assets/ui/hero-bg.jpg") center 28% / cover no-repeat;
+    opacity: 0.34;
+    filter: saturate(1.15) contrast(1.05);
+    transform: scale(1.02);
+  }
+  .hero-mask {
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(90deg, rgba(7,11,18,0.95) 0%, rgba(7,11,18,0.78) 52%, rgba(7,11,18,0.55) 100%),
+      linear-gradient(180deg, rgba(7,11,18,0.35) 0%, rgba(7,11,18,0.82) 72%, var(--bg) 100%);
+  }
+  .hero .wrap { position: relative; z-index: 2; }
+  .hero-grid {
+    display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 28px; align-items: center;
+  }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--neon); background: rgba(0, 240, 255, 0.09);
+    border: 1px solid rgba(0, 240, 255, 0.35);
+    padding: 4px 14px; border-radius: 4px;
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+    margin-bottom: 14px;
+  }
+  .hero h1 {
+    color: var(--strong); font-size: 34px; line-height: 1.3; font-weight: 800;
+    text-shadow: 0 4px 24px rgba(0,0,0,0.65);
+  }
+  .hero h1 span {
+    background: linear-gradient(90deg, var(--neon), var(--gold));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero .sub { color: #b6c4d9; font-size: 14px; margin-top: 10px; }
+  .btns { margin-top: 22px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 18px; border-radius: 6px; font-size: 13.5px; font-weight: 600;
+    border: 1px solid var(--line-strong); color: var(--strong);
+    background: rgba(17, 25, 40, 0.82); backdrop-filter: blur(6px);
+    cursor: pointer; transition: .2s;
+  }
+  .btn.primary {
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    border-color: var(--neon);
+    box-shadow: 0 0 18px rgba(0, 240, 255, 0.28);
+  }
+  .btn:hover { transform: translateY(-1px); filter: brightness(1.12); color: #fff; }
+
+  /* Hero Showcase HUD Card */
+  .hero-stage {
+    background: linear-gradient(160deg, rgba(17,25,40,0.9), rgba(9,14,24,0.95));
+    border: 1px solid var(--line-strong);
+    border-radius: 12px; padding: 16px 18px;
+    position: relative; overflow: hidden;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+  .hero-stage::before {
+    content: "GARAGE TELEMETRY // S33-2.37";
+    position: absolute; top: 10px; right: 14px;
+    font-size: 10px; letter-spacing: 1.2px; color: rgba(56,189,248,0.65); font-family: Consolas, monospace;
+  }
+  .stage-car-wrap {
+    height: 172px; display: flex; align-items: center; justify-content: center;
+    position: relative; margin: 10px 0 6px;
+  }
+  .stage-car-wrap::after {
+    content: ""; position: absolute; bottom: 8px; left: 12%; right: 12%; height: 26px;
+    background: radial-gradient(ellipse at center, rgba(0,240,255,0.34) 0%, rgba(37,99,235,0.12) 48%, transparent 75%);
+    pointer-events: none;
+  }
+  .stage-car-wrap img {
+    max-height: 164px; max-width: 100%; object-fit: contain;
+    position: relative; z-index: 2; cursor: zoom-in;
+    filter: drop-shadow(0 10px 18px rgba(0,0,0,0.75));
+    transition: transform .35s cubic-bezier(.2,.8,.2,1);
+  }
+  .stage-car-wrap img:hover { transform: scale(1.04); }
+  .stage-meta {
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid rgba(255,255,255,0.08); padding-top: 10px; font-size: 13px;
+  }
+  .stage-tabs { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .stage-tabs button {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12);
+    color: var(--muted); font-size: 11.5px; padding: 3px 9px; border-radius: 4px; cursor: pointer;
+  }
+  .stage-tabs button.active, .stage-tabs button:hover {
+    color: var(--strong); border-color: var(--neon); background: rgba(0,240,255,0.14);
+  }
+
+  /* TL;DR HUD Strip */
+  .tldr {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 28px;
+  }
+  .tldr .k {
+    background: rgba(15, 23, 38, 0.88);
+    border: 1px solid var(--line);
+    border-top: 2px solid var(--cyan);
+    border-radius: 8px; padding: 14px 15px;
+    backdrop-filter: blur(8px);
+  }
+  .tldr .k:nth-child(2) { border-top-color: var(--green); }
+  .tldr .k:nth-child(3) { border-top-color: var(--purple); }
+  .tldr .k:nth-child(4) { border-top-color: var(--gold); }
+  .tldr .k b { display: flex; align-items: center; gap: 6px; color: var(--strong); font-size: 14px; margin-bottom: 4px; }
+  .tldr .k p { font-size: 12.8px; color: var(--muted); line-height: 1.6; }
+
+  /* Section Headings (Game HUD Style) */
+  section { padding: 34px 0 14px; }
+  .sec-hd {
+    display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 18px; padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    position: relative;
+  }
+  .sec-hd::after {
+    content: ""; position: absolute; left: 0; bottom: -1px; width: 96px; height: 2px;
+    background: linear-gradient(90deg, var(--neon), transparent);
+  }
+  h2 {
+    color: var(--strong); font-size: 22px; font-weight: 800;
+    display: flex; align-items: center; gap: 10px;
+  }
+  h2 .num {
+    font-family: Consolas, monospace; font-size: 13px; font-weight: 700;
+    color: #06101a; background: linear-gradient(135deg, var(--neon), var(--cyan));
+    padding: 2px 8px; border-radius: 3px; transform: skewX(-12deg); display: inline-block;
+  }
+  .sec-sub { font-size: 12.5px; color: var(--muted); }
+  h3 { color: var(--gold); font-size: 16.5px; margin: 4px 0 8px; font-weight: 700; }
+
+  /* Cards & Badges */
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 10px; padding: 18px; margin: 14px 0;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+  }
+  .c-red { border-left: 3px solid var(--red); }
+  .c-green { border-left: 3px solid var(--green); }
+  .c-yellow { border-left: 3px solid var(--gold); }
+  .c-blue { border-left: 3px solid var(--cyan); }
+  .c-purple { border-left: 3px solid var(--purple); }
+  .hl { background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.28); padding: 1px 6px; border-radius: 4px; color: var(--strong); font-weight: 600; }
+  .tag {
+    display: inline-block; padding: 2px 9px; border-radius: 4px;
+    font-size: 11.5px; font-weight: 700; margin: 2px; white-space: nowrap;
+    background: rgba(52,211,153,0.18); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.4);
+  }
+  .t-red { background: rgba(251,113,133,0.16); color: #fda4af; border-color: rgba(251,113,133,0.4); }
+  .t-yellow { background: rgba(251,191,36,0.16); color: #fde68a; border-color: rgba(251,191,36,0.4); }
+  .t-blue { background: rgba(56,189,248,0.16); color: #7dd3fc; border-color: rgba(56,189,248,0.4); }
+  .t-purple { background: rgba(192,132,252,0.16); color: #e9d5ff; border-color: rgba(192,132,252,0.4); }
+  .t-gray { background: rgba(148,163,184,0.16); color: #cbd5e1; border-color: rgba(148,163,184,0.35); }
+
+  ul, ol { margin: 8px 0 8px 20px; }
   li { margin: 5px 0; }
-  .quote { background: #0d1117; border: 1px solid #30363d; border-left: 3px solid #d2a8ff; border-radius: 6px; padding: 12px 15px; margin: 10px 0; color: #b1bac4; font-style: italic; }
-  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
-  th, td { border: 1px solid #30363d; padding: 8px 10px; text-align: left; }
-  th { background: #21262d; color: #58a6ff; }
-  .big { font-size: 16px; color: #e6edf3; }
-  .formula { background: #161b22; border: 1px dashed #58a6ff; border-radius: 8px; padding: 14px; margin: 12px 0; color: #e6edf3; }
-  .meta { font-size: 12px; color: #8b949e; text-align: center; margin-top: 40px; border-top: 1px solid #30363d; padding-top: 14px; }
+  .quote {
+    background: rgba(15, 23, 38, 0.75); border: 1px solid var(--line);
+    border-left: 3px solid var(--purple); border-radius: 8px;
+    padding: 13px 16px; margin: 14px 0; color: #cbd5e1;
+  }
+  .note { font-size: 12.5px; color: var(--muted); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+
+  /* Pipeline Flow */
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; margin: 14px 0; }
+  .flow .st {
+    flex: 1; min-width: 145px;
+    background: linear-gradient(180deg, rgba(24,34,53,0.9), rgba(15,23,38,0.9));
+    border: 1px solid var(--line); border-radius: 8px; padding: 11px 12px; font-size: 12.8px;
+  }
+  .flow .st b { display: block; color: var(--cyan); font-size: 13.5px; margin-bottom: 2px; }
+  .flow .ar { align-self: center; color: var(--cyan); font-weight: 700; }
+
+  /* Tables with Embedded Car Thumbnails */
+  .tbl { overflow-x: auto; margin: 12px 0; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.8px; min-width: 700px; }
+  th, td { border-bottom: 1px solid rgba(255,255,255,0.07); padding: 10px 12px; text-align: left; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(56, 189, 248, 0.04); }
+  th {
+    background: rgba(12, 18, 29, 0.95); color: var(--cyan);
+    font-weight: 700; font-size: 12.5px; letter-spacing: .5px; white-space: nowrap;
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .car-cell { display: flex; align-items: center; gap: 12px; min-width: 195px; }
+  .car-thumb {
+    width: 112px; height: 54px; flex-shrink: 0;
+    background: radial-gradient(ellipse at 50% 78%, rgba(56,189,248,0.22), rgba(12,18,29,0.92) 72%);
+    border: 1px solid rgba(56,189,248,0.25); border-radius: 6px;
+    display: flex; align-items: center; justify-content: center; padding: 3px;
+    cursor: zoom-in; overflow: hidden; position: relative;
+  }
+  .car-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; transition: transform .25s; }
+  .car-thumb:hover img { transform: scale(1.1); }
+  .car-thumb.chip { width: 58px; height: 54px; }
+  .car-dual { display: flex; flex-direction: column; gap: 6px; }
+  .car-name b { color: var(--strong); display: block; font-size: 14px; line-height: 1.3; }
+  .car-name span { color: var(--muted); font-size: 11.5px; }
+
+  /* Mini Reference Car Pills (for supporting/comparison cars) */
+  .ref-strip {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    margin-top: 12px; padding-top: 10px; border-top: 1px dashed rgba(255,255,255,0.1);
+  }
+  .ref-lbl { font-size: 12px; color: var(--muted); }
+  .car-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: rgba(12, 18, 29, 0.85); border: 1px solid rgba(56,189,248,0.24);
+    border-radius: 6px; padding: 3px 9px 3px 5px; font-size: 12px; color: var(--strong);
+    cursor: zoom-in; transition: .2s;
+  }
+  .car-pill:hover { border-color: var(--neon); background: rgba(0,240,255,0.1); }
+  .car-pill img { width: 52px; height: 24px; object-fit: contain; }
+
+  /* Showroom Duel & Spotlight Cards */
+  .duel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 14px 0; }
+  .garage-card {
+    background: linear-gradient(165deg, rgba(20,30,48,0.92), rgba(10,15,26,0.96));
+    border: 1px solid var(--line-strong); border-radius: 12px; overflow: hidden;
+    display: flex; flex-direction: column;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.4);
+  }
+  .garage-top {
+    position: relative; height: 168px;
+    background:
+      radial-gradient(ellipse 68% 32% at 50% 85%, rgba(0, 240, 255, 0.30), transparent),
+      linear-gradient(180deg, rgba(56,189,248,0.06), rgba(7,11,18,0.6));
+    display: flex; align-items: center; justify-content: center; padding: 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .garage-top.poster { padding: 0; }
+  .garage-top.poster img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; max-height: none; filter: none; }
+  .garage-top img {
+    max-height: 142px; max-width: 92%; object-fit: contain;
+    filter: drop-shadow(0 8px 16px rgba(0,0,0,0.75));
+    cursor: zoom-in; transition: transform .3s;
+  }
+  .garage-top img:hover { transform: scale(1.05); }
+  .garage-badge {
+    position: absolute; top: 10px; left: 12px; z-index: 3;
+    background: rgba(7,11,18,0.82); border: 1px solid rgba(56,189,248,0.4);
+    color: var(--neon); font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 4px;
+    backdrop-filter: blur(4px);
+  }
+  .garage-stat {
+    position: absolute; bottom: 8px; right: 12px; z-index: 3;
+    background: rgba(7,11,18,0.82); border: 1px solid rgba(255,255,255,0.14);
+    color: var(--gold); font-size: 11.5px; font-family: Consolas, monospace;
+    padding: 2px 8px; border-radius: 4px;
+  }
+  .garage-body { padding: 16px 18px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+
+  /* Interactive Demo (Section 03) */
+  .demo { display: grid; grid-template-columns: 340px 1fr; gap: 18px; align-items: start; }
+  .ctl label { display: block; font-size: 12.5px; color: var(--muted); margin: 11px 0 4px; font-weight: 600; }
+  .ctl input[type=range] { width: 100%; accent-color: var(--neon); }
+  .ctl select, .ctl input[type=number] {
+    width: 100%; background: var(--panel2); color: var(--strong);
+    border: 1px solid var(--line-strong); border-radius: 6px; padding: 6px 9px; font-size: 13.5px;
+  }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row input[type=number] { width: 92px; }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+  .presets button {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--line);
+    border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer; transition: .18s;
+  }
+  .presets button:hover, .presets button.active {
+    border-color: var(--neon); color: var(--strong); background: rgba(0,240,255,0.14);
+  }
+  .demo-hud {
+    display: flex; align-items: center; gap: 14px;
+    background: linear-gradient(90deg, rgba(14,22,36,0.95), rgba(24,34,53,0.75));
+    border: 1px solid var(--line-strong); border-radius: 8px;
+    padding: 10px 14px; margin-bottom: 12px; min-height: 92px;
+  }
+  .demo-hud-img {
+    width: 156px; height: 74px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at 50% 80%, rgba(0,240,255,0.25), transparent 70%);
+    border-radius: 6px; overflow: hidden;
+  }
+  .demo-hud-img img { max-width: 100%; max-height: 100%; object-fit: contain; cursor: zoom-in; }
+  #chart { width: 100%; height: auto; background: #080d16; border: 1px solid var(--line); border-radius: 8px; }
+  .out { margin-top: 12px; background: var(--panel2); border: 1px solid var(--line-strong); border-radius: 8px; padding: 14px 16px; }
+  .out .q { font-size: 17px; color: var(--strong); font-weight: 800; }
+  .warn { color: var(--gold); font-size: 13px; margin-top: 8px; background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.3); padding: 6px 10px; border-radius: 6px; }
+
+  pre {
+    background: #080d16; border: 1px solid var(--line); border-radius: 8px;
+    padding: 14px; overflow-x: auto; font-size: 12.5px; line-height: 1.6; color: #dbeafe; white-space: pre-wrap;
+  }
+
+  /* Game GUI Mockups (Section 06 Operations) */
+  .gui-window {
+    background: radial-gradient(circle at 50% 20%, #1a2942 0%, #090e18 85%);
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    border-radius: 12px; padding: 16px; position: relative;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.55), inset 0 0 24px rgba(0, 240, 255, 0.06);
+  }
+  .gui-topbar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.1);
+    font-size: 12px; color: var(--gold); font-weight: 700; letter-spacing: .5px;
+  }
+  .crate-stage {
+    text-align: center; padding: 16px 10px; border-radius: 10px;
+    background: radial-gradient(circle at 50% 55%, rgba(56,189,248,0.18), rgba(7,11,18,0.75) 70%);
+    border: 1px solid rgba(255,255,255,0.08); position: relative; min-height: 170px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .crate-stage.tier-epic { background: radial-gradient(circle at 50% 55%, rgba(192,132,252,0.32), rgba(7,11,18,0.8) 72%); border-color: var(--purple); }
+  .crate-stage.tier-legend { background: radial-gradient(circle at 50% 55%, rgba(251,191,36,0.42), rgba(7,11,18,0.8) 72%); border-color: var(--gold); box-shadow: 0 0 28px rgba(251,191,36,0.3); }
+  .crate-icon {
+    width: 82px; height: 82px; display: flex; align-items: center; justify-content: center;
+    margin-bottom: 8px; transition: transform .25s;
+  }
+  @keyframes crateShake {
+    0%,100% { transform: scale(1) rotate(0deg); }
+    25% { transform: scale(1.08) rotate(-6deg); }
+    50% { transform: scale(1.12) rotate(6deg); }
+    75% { transform: scale(1.08) rotate(-4deg); }
+  }
+  .crate-icon.shaking { animation: crateShake .42s ease-in-out; }
+  .crate-result { font-size: 18px; font-weight: 800; color: var(--strong); min-height: 28px; }
+  .crate-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+  .gui-btn {
+    background: linear-gradient(135deg, #f59e0b, #d97706); color: #090d16;
+    font-weight: 800; font-size: 12.5px; border: none; border-radius: 6px;
+    padding: 7px 15px; cursor: pointer; transition: .18s;
+  }
+  .gui-btn.alt { background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; }
+  .gui-btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
+  .crate-stats {
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08);
+    font-size: 12px; color: var(--muted);
+  }
+
+  /* Double Rebate Event GUI Mockup */
+  .rebate-tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+  .rebate-item {
+    background: linear-gradient(180deg, rgba(30,41,59,0.9), rgba(15,23,42,0.95));
+    border: 1px solid rgba(251,191,36,0.35); border-radius: 8px; padding: 12px 10px;
+    text-align: center; position: relative; overflow: hidden;
+  }
+  .rebate-item .corner {
+    position: absolute; top: 0; right: 0;
+    background: linear-gradient(135deg, #ef4444, #f59e0b); color: #fff;
+    font-size: 10px; font-weight: 800; padding: 1px 7px; border-bottom-left-radius: 6px;
+  }
+  .rebate-item .amt { color: var(--gold); font-size: 17px; font-weight: 800; margin-top: 6px; }
+  .rebate-item .bonus { color: var(--green); font-size: 11.5px; font-weight: 700; }
+  .rebate-item .price {
+    margin-top: 8px; display: inline-block; width: 100%;
+    background: rgba(251,191,36,0.16); border: 1px solid rgba(251,191,36,0.45);
+    color: var(--strong); font-size: 12px; font-weight: 700; padding: 4px 0; border-radius: 4px;
+  }
+
+  /* Full Garage Wall (All 35 Assets Quick Gallery) */
+  .wall-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 10px; margin-top: 12px;
+  }
+  .wall-item {
+    background: rgba(14, 21, 35, 0.88); border: 1px solid var(--line);
+    border-radius: 8px; padding: 8px; text-align: center; cursor: zoom-in; transition: .2s;
+  }
+  .wall-item:hover { border-color: var(--neon); transform: translateY(-2px); }
+  .wall-item .wi-img { height: 64px; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 5px; }
+  .wall-item .wi-img img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .wall-item .wi-img.cover img { width: 100%; height: 100%; object-fit: cover; }
+  .wall-item b { display: block; font-size: 12px; color: var(--strong); margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wall-item span { font-size: 11px; color: var(--muted); }
+
+  /* Lightbox Modal */
+  .lightbox {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(4, 7, 13, 0.88); backdrop-filter: blur(10px);
+    display: none; align-items: center; justify-content: center; padding: 24px;
+  }
+  .lightbox.open { display: flex; }
+  .lb-box {
+    max-width: 760px; width: 100%;
+    background: linear-gradient(165deg, #131d30, #090e18);
+    border: 1px solid var(--neon); border-radius: 14px; padding: 22px;
+    text-align: center; position: relative;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+  }
+  .lb-close {
+    position: absolute; top: 12px; right: 14px;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2);
+    color: var(--strong); width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px;
+  }
+  .lb-img-wrap {
+    min-height: 240px; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at 50% 80%, rgba(0,240,255,0.26), transparent 68%);
+    margin: 8px 0 14px; border-radius: 10px; overflow: hidden;
+  }
+  .lb-img-wrap img { max-width: 100%; max-height: 360px; object-fit: contain; }
+  .lb-title { color: var(--strong); font-size: 20px; font-weight: 800; }
+  .lb-desc { color: var(--muted); font-size: 13.5px; margin-top: 4px; }
+
+  footer {
+    border-top: 1px solid var(--line); margin-top: 36px; padding: 26px 0 44px;
+    text-align: center; font-size: 12.5px; color: var(--muted);
+  }
+
+  @media (max-width: 860px) {
+    .hero-grid, .tldr, .grid2, .grid3, .duel-grid, .demo { grid-template-columns: 1fr; }
+    .tldr { grid-template-columns: 1fr 1fr; }
+    .hero h1 { font-size: 26px; }
+    .rebate-tiers { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .tldr { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
 
-<h1>王牌竞速 · 平衡性分析报告</h1>
-<div class="sub">游戏运营岗作品集样本 ｜ 杜明阳 ｜ 基于 S33 赛季与 2.37 公开数据 ｜ 制作于 2026-09-21</div>
+<nav><div class="wrap">
+  <span class="brand">杜明阳 · AI 产品作品集</span>
+  <a class="lk" href="#overview">01 项目概览</a>
+  <a class="lk" href="#model">02 诊断模型</a>
+  <a class="lk" href="#demo">03 交互 Demo</a>
+  <a class="lk" href="#ai">04 AI 舆情方案</a>
+  <a class="lk" href="#cases">05 实车案例库</a>
+  <a class="lk" href="#ops">06 运营与 GUI 原型</a>
+  <a class="lk" href="#garage">07 全车图鉴</a>
+  <a class="lk" href="#retro">08 复盘</a>
+</div></nav>
 
-<div class="card card-yellow">
-  <div class="big">⚠️ 数据来源与说明</div>
-  <ul style="margin-top:8px">
-    <li>数据基于 <span class="hl">官方完整公开</span>的平衡数值整理。</li>
-    <li>S33 赛季数据与五周年、当前版本是<b>叠加</b>关系——五周年及后续版本是在 S33 基础上<b>陆续添加</b>的，一并纳入分析。</li>
-    <li>胜率 / 热度榜单<b>每天都在变</b>，本报告基于 <span class="hl">9 月 21 日最新榜单</span>来看。跟进版本请以 <b>@王牌竞速官方</b> 为准。</li>
-  </ul>
-</div>
+<header class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-mask"></div>
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">ACE RACER // AI PRODUCT PORTFOLIO</span>
+        <h1>用 <span>数据模型 + 大模型</span> 决策：<br>这台赛车该不该调、怎么调？</h1>
+        <p class="sub">以《王牌竞速》S33 赛季 &amp; 2.37 版本公开数据与 36 款实车/芯片图鉴为底座 ｜ 杜明阳 ｜ 2026</p>
+        <div class="btns">
+          <a class="btn primary" href="#demo">▶ 试用车库诊断 Demo</a>
+          <a class="btn" href="#ops">🎮 体验开箱 GUI 原型</a>
+          <a class="btn" href="#ai">🤖 查看 LLM 舆情方案</a>
+          <a class="btn" href="杜明阳-游戏策划实习生简历（王牌竞速）.pdf" target="_blank">📄 个人简历 (PDF)</a>
+          <a class="btn" href="王牌竞速平衡性分析报告.xlsx">📊 原始数据 (Excel)</a>
+        </div>
+      </div>
 
-<h2>一、看平衡的三条轴：胜率 × 出场率 × 玩家点评</h2>
-<div class="formula">
-  <b>胜率</b> = 这车强不强（低于 ~48% 偏弱，高于 ~52% 偏强，50% 为理想平衡点）<br>
-  <b>出场率</b> = 玩家爱不爱用（≈ 热度；低 = 冷门 / 没人玩）<br>
-  <b>玩家点评</b> = 社区评论 / 舆情（口碑、争议点、被削被捧的呼声——回答"为什么"）<br><br>
-  <span class="hl">关键洞察：</span>胜率低 = 弱；出场率低 = 没人玩；玩家点评告诉你"为什么"。三者分开看，调整方向因此完全不同。
-</div>
-<div class="card card-purple">
-  <h3>补充：第三条轴——玩家点评（社区舆情）</h3>
-  <p style="margin-top:8px">出场率本身就约等于<b>热度</b>，所以第三条轴不是"热度"，而是<span class="hl">玩家点评</span>——把社区评论、争议、呼声收集起来，回答"为什么这车被削 / 被捧"。高热度车（哪怕胜率一般）会被反复调整，因为它影响的玩家最多；冷门弱车反而常被"轻拿轻放"。</p>
-  <ul>
-    <li><strong>热度车典型（圣骑士）：</strong>胜率偏低，但玩家基数大、出场率高——靠独特模型 + 社媒宣传起量。它的调整逻辑和冷门弱车完全不同。</li>
-    <li><strong>呼声 ≠ 强度（帕加尼）：</strong>老牌氪金车，2.0 后强度不高，但玩家呼声高，官方仍会给"芯片槽"这类手感向改动来安抚。</li>
-    <li><strong>环境 / 克制（禅 / 812）：</strong>赋能、暗夜魅影、哈迪斯等机制普及后，组队里的强度被"场外因素"打折——平衡是动态生态，不是单车静态数值。</li>
-  </ul>
-</div>
+      <!-- Hero Interactive Car Stage -->
+      <div class="hero-stage">
+        <div style="font-size:12px;color:var(--cyan);font-weight:700">焦点样本展台（点击车图可放大检视）</div>
+        <div class="stage-car-wrap">
+          <img id="heroCarImg" src="assets/cars/rocket-fox.png" alt="火箭狐" data-lb-title="火箭狐（传说 · 幻想竞速位）" data-lb-desc="S33 调整前胜率 39.75% / 出场率 0.14%｜双低颜值车，提案走「短途竞速 + 净化」差异化路线">
+        </div>
+        <div class="stage-meta">
+          <div>
+            <b id="heroCarName" style="color:var(--strong);font-size:15px">火箭狐</b>
+            <span id="heroCarTag" class="tag t-red" style="margin-left:6px">双低 · 39.75%</span>
+          </div>
+          <a id="heroCarJump" href="#duel-fox" style="font-size:12px">查看深度诊断 →</a>
+        </div>
+        <div class="stage-tabs" id="heroTabs"></div>
+      </div>
+    </div>
 
-<h2>二、S33 赛季真实调整数据（调整前快照）</h2>
-<table>
-  <tr><th>车辆</th><th>调整前胜率 / 出场率</th><th>诊断</th><th>官方调整方案</th></tr>
-  <tr>
-    <td><strong>火箭狐</strong></td>
-    <td>胜率 <span class="hl">39.75%</span> / 出场 <span class="hl">0.14%</span></td>
-    <td><span class="tag tag-red">双低</span> 颜值高但强度差的普通车（见第三节）</td>
-    <td>被动新增"每0.8秒获5%大招能量"（增强大招持续、抬下限）<b>＋ 增强组队解控 / 组队自保</b></td>
-  </tr>
-  <tr>
-    <td><strong>萌星凯蒂</strong></td>
-    <td>胜率 49.24% / 出场 <span class="hl">0.01%</span></td>
-    <td><span class="tag tag-yellow">冷门非弱</span> 强度接近平衡但几乎无人用</td>
-    <td>大招新增"奇数名次友方随机增益"（加趣味 / 社交）<b>＋ 增强对友方车辆的组队增益</b></td>
-  </tr>
-  <tr>
-    <td><strong>凯蒂号</strong></td>
-    <td>胜率 50.74% / 出场 0.75%</td>
-    <td><span class="tag tag-yellow">稍强冷门</span> 略强但少人玩</td>
-    <td>大招极速 +17 → <strong>+18</strong> km/h（小幅补强）</td>
-  </tr>
-  <tr>
-    <td><strong>奥迪TT RS / 爱玛晴天</strong></td>
-    <td>胜率 43.38%</td>
-    <td><span class="tag tag-red">偏弱</span> 只能"无对位、刷能量"的辅助车</td>
-    <td>大招辅助能量 18% → <strong>21%</strong>（回调）——本质是<b>对辅助玩家的心态安慰</b></td>
-  </tr>
-  <tr>
-    <td><strong>柯尼塞格 One:1</strong></td>
-    <td>胜率 <span class="hl">59.69%</span></td>
-    <td><span class="tag tag-purple">偏强</span> 但仅微调</td>
-    <td>氮气充能 32.5% → <strong>34.5%</strong>——为后面要出的 <b>飞火流星</b>（超高强度钥匙车）做的平衡铺垫</td>
-  </tr>
-  <tr>
-    <td><strong>啸风白虎（芯片）</strong></td>
-    <td>—</td>
-    <td>—</td>
-    <td>开局集气量 5000 → <strong>8000</strong>——提升该芯片<b>购买率</b>，并适配需要它"一打出来"的<b>特定阵容</b></td>
-  </tr>
-</table>
+    <div class="tldr">
+      <div class="k"><b>🎯 业务痛点</b><p>单看胜率极易误判：免费/高热车胜率被新手严重稀释，冷门车没人玩却未必数值弱。</p></div>
+      <div class="k"><b>🧭 诊断模型</b><p>建立「胜率 × 出场率 × 玩家点评」三轴四象限模型，不同象限匹配不同调整杠杆。</p></div>
+      <div class="k"><b>🤖 AI 产品化</b><p>落地纯前端实时车库诊断 Demo，并设计 LLM 玩家评论结构化抽取与证据回溯方案。</p></div>
+      <div class="k"><b>🎮 运营与 GUI</b><p>覆盖 20+ 主分析车实图对比，附带概率开箱仪式感模拟器与限时双倍返利 GUI 原型。</p></div>
+    </div>
+  </div>
+</header>
 
-<h2>三、深挖案例：火箭狐（2021 老牌礼品点车 · 我的独立诊断）</h2>
-<div class="card card-red">
-  <p class="big">数据现状：胜率 39.75% / 出场率 0.14%——"双低"，但它不是"被埋的工具车"，而是一台"颜值高、强度差"的普通车</p>
-  <p style="margin-top:8px">火箭狐是 <span class="hl">2021 年就上线的老牌礼品点车</span>。它<b>外观很帅、大招特效很酷、皮肤也好看</b>——但<span class="hl">强度其实很差，功能性也没那么强</span>。它统计上弱、玩的人少，是"叫好不叫座"的典型。</p>
-</div>
-<div class="card">
-  <h3>🔧 先把车看懂：火箭狐 vs 英菲尼迪（同源不同路）</h3>
-  <ul>
-    <li><b>长续航：</b>大招为 <span class="hl">9 秒大招</span>（英菲尼迪走的是"无限大招"）。</li>
-    <li><b>硬拐能力：</b>与英菲尼迪同源，过弯极限高。</li>
-    <li><b>英菲尼迪的强项：</b>靠<b>无限大招对位</b>；<b>隐身</b>能规避一部分锁定干扰。但它<b>怕"必定命中"和限速</b>（如超音速那一类）。</li>
-    <li><b>火箭狐的差异点：</b>开大招后能<span class="hl">解控、净化</span>——英菲怕的"必定命中 / 限速"，火箭狐开大后就不吃这套。</li>
-    <li><b>结论：</b>在<b>有些短途城市赛道，短途火箭狐比英菲更强</b>——因为英菲还要靠涡轮叠极速，起速慢。</li>
-  </ul>
-</div>
-<div class="card card-blue">
-  <h3>📌 2.34（2026/6/11）官方改动：0.8s CD · 点击涡轮生成 5% 大招</h3>
-  <p style="margin-top:8px">注意：<b>大招时长并没有被增强</b>，改动加的是"<span class="hl">大招充能</span>"——充能快了，就能<b>更频繁地放技能</b>，从而<b>抬高下限</b>；同时<b>增强组队解控 / 组队自保</b>。</p>
-</div>
-<div class="card card-green">
-  <h3>💡 如果是我，会怎么调（我的独立提案）</h3>
-  <ul>
-    <li><b>核心判断：</b>把火箭狐和英菲尼迪<b>明确区隔</b>——英菲走"长续航对位 / 无限大招"，火箭狐就走"<span class="hl">短途竞速 + 净化</span>"这条差异线。</li>
-    <li><b>方向：</b>加强短途能力、继续抬下限，让它在组排里少依赖大招、稳定吃短图。</li>
-    <li><b>具体提案：</b>① 提高<b>极速</b>——延续"每次使用涡轮，3 秒内极速 +13 → +15（甚至 +17）"；② 或像 <b>拉法 / 春风 450</b> 那样，让<b>点击涡轮（按涡轮次数）触发高频净化</b>，把"净化"做成它的招牌。</li>
-    <li><b>为什么这么改：</b>顺着官方"提下限、减大招依赖"的方向走，同时保住"颜值高 + 高续航 + 净化 + 硬拐"的特色——<b>动强度、不动机制</b>。</li>
-  </ul>
-</div>
+<main class="wrap">
 
-<h2>四、五周年新车与近期热门车的平衡视角</h2>
-
-<div class="card card-yellow">
-  <h3>⚠️ 先设个前提：胜率榜要"谨慎地看"</h3>
-  <p style="margin-top:8px">王牌竞速的胜率榜对玩家的参考意义有限——<span class="hl">保有量越大的车，玩家水平越参差</span>。免费送的车、或网上热度高的车（如 <b>圣骑士</b>、<b>莲花 Evija X</b>，保有量都很大），胜率会被大量新手"稀释"。</p>
-  <ul>
-    <li>看胜率，<b>取传奇车手及以上段位</b>相对更客观（钻石以上新手仍多、稀释严重）。</li>
-    <li>再叠<b>分模式占比</b>一起看：除独立的"融合乱斗"外，还要看它在<b>个人巅峰赛、组队竞速、组队排位</b>里的综合占比。</li>
-    <li>一句话：<span class="hl">胜率 ≠ 强度</span>，要"段位 + 模式 + 保有量"三个维度一起读。</li>
-  </ul>
-</div>
-
-<div class="card">
-  <h3>🚗 布加迪 Veyron（稀世珍宝 · 钥匙珍藏）—— 已回调到正常水平</h3>
-  <p style="margin-top:6px"><b>持有量</b>：玩家持有量最高的两辆"钥匙珍藏"车之一（另一辆是莲花 Evija X）。</p>
-  <ul>
-    <li><b>近期平衡调整（削弱）：</b>
+<!-- 01 -->
+<section id="overview">
+  <div class="sec-hd">
+    <h2><span class="num">01</span>项目概览</h2>
+    <span class="sec-sub">从一线高频玩家体感，抽象为可复用的 AI 辅助策划决策工具</span>
+  </div>
+  <div class="grid2">
+    <div class="card c-blue">
+      <h3>背景与核心痛点</h3>
       <ul>
-        <li>削减了它"<span class="hl">快速、有节奏地叠被动</span>"的能力；</li>
-        <li>削弱了"<b>快速起步</b>"能力；</li>
-        <li>下调了<b>极速</b>，并削了"敌方使用大招时，为自身提供氮气"的数值。</li>
+        <li>竞速手游存量赛车上百台、约 3 周一次平衡迭代，策划团队高频面临「调谁、往哪调、调多少」的决策压力。</li>
+        <li>公开榜单仅有胜率与热度，<b>缺失「为什么」</b>——真实痛点散落在 B 站、贴吧、TapTap、网易大神的黑话评论里。</li>
+        <li>胜率存在幸存者与保有量偏差：<span class="hl">保有量越大的车，玩家水平越参差，全段位胜率越被稀释</span>。</li>
       </ul>
-    </li>
-    <li><b>结果：</b>布加迪威龙<b>回到正常水平</b>——<b>短途优势已被玛莎拉蒂、赵云取代</b>；"专精图"收窄，不再像以前那样在各专精领域都顶格。</li>
-  </ul>
+    </div>
+    <div class="card c-purple">
+      <h3>我的角色与交付物</h3>
+      <ul>
+        <li><b>数据清洗：</b>整理 S33 赛季快照、五周年珍藏车及 2.37 版本公开调整数值（以 2026/9/21 榜单为基准）。</li>
+        <li><b>模型构建：</b>沉淀「三轴诊断法」与「动强度、少动核心机制」的调优准则。</li>
+        <li><b>交互原型：</b>开发带车库 HUD 视窗的平衡诊断 Demo + 日常纪念币开箱与充值返利 GUI 原型。</li>
+        <li><b>AI 方案设计：</b>设计基于大模型的社区舆情结构化抽取管线、黑话词典、评估门槛与防幻觉机制。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="flow">
+    <div class="st"><b>STEP 01 · 数据采集</b>官方平衡公告 &amp; 胜率热度榜</div><span class="ar">▸</span>
+    <div class="st"><b>STEP 02 · 三轴定位</b>胜率 × 出场率 × 社区舆情</div><span class="ar">▸</span>
+    <div class="st"><b>STEP 03 · 根因拆解</b>数值弱 / 门槛高 / 环境克制</div><span class="ar">▸</span>
+    <div class="st"><b>STEP 04 · 杠杆处方</b>充能 / 极速 / 芯片槽 / 趣味</div><span class="ar">▸</span>
+    <div class="st"><b>STEP 05 · 对照复盘</b>对比官方实装改动校准模型</div>
+  </div>
+  <p class="note">数据口径说明：数值基于官方公开平衡公告整理；S33 赛季数据与五周年及后续版本为叠加关系；胜率/热度每日浮动，本文取 2026/9/21 快照，跟进最新版本请以 @王牌竞速官方 为准。</p>
+</section>
+
+<!-- 02 -->
+<section id="model">
+  <div class="sec-hd">
+    <h2><span class="num">02</span>三轴诊断模型</h2>
+    <span class="sec-sub">胜率看强弱 · 出场看冷热 · 玩家点评回答「为什么」</span>
+  </div>
+  <div class="grid3">
+    <div class="card c-blue">
+      <h3>轴 X/Y 之一：胜率（强不强）</h3>
+      <p>低于 ~48% 偏弱，高于 ~52% 偏强，50% 为理想平衡锚点。<br><span class="note">反稀释前提：须取「传奇车手及以上」段位并结合个人巅峰赛/组队排位分模式占比。</span></p>
+    </div>
+    <div class="card c-green">
+      <h3>轴 X/Y 之二：出场率（爱不爱玩）</h3>
+      <p>近似代表热度。出场率低 ≠ 强度弱，也可能是上手门槛高、获取渠道深或缺乏组队社交记忆点。</p>
+    </div>
+    <div class="card c-purple">
+      <h3>第三轴：玩家点评（社区舆情）</h3>
+      <p>收集口碑、被克制痛点与加强/削弱呼声。高热度车影响面广需高频微调；老牌情怀氪金车（如帕加尼）呼声高时需给手感向安抚。</p>
+    </div>
+  </div>
+
+  <div class="tbl">
+    <table>
+      <tr><th>诊断象限</th><th>数据特征</th><th>代表实车样本（点击放大）</th><th>优先调整杠杆</th></tr>
+      <tr>
+        <td><span class="tag t-red">双低</span> 弱且冷</td>
+        <td>胜率 &lt; 48%<br>出场率偏低</td>
+        <td>
+          <div class="car-cell">
+            <div class="car-thumb"><img src="assets/cars/rocket-fox.png" alt="火箭狐" data-lb-title="火箭狐（双低样本）" data-lb-desc="调整前胜率 39.75% / 出场率 0.14%"></div>
+            <div class="car-name"><b>火箭狐</b><span>胜率 39.75% / 出场 0.14%</span></div>
+          </div>
+        </td>
+        <td>补数值、抬下限（如加快大招充能），保留高颜值与净化特色，配合活动曝光拉回出场</td>
+      </tr>
+      <tr>
+        <td><span class="tag t-yellow">冷门非弱</span></td>
+        <td>胜率 48%–52%<br>出场率极低</td>
+        <td>
+          <div class="car-cell">
+            <div class="car-thumb"><img src="assets/cars/kitty-star.png" alt="萌星凯蒂" data-lb-title="萌星凯蒂（冷门非弱样本）" data-lb-desc="调整前胜率 49.24% / 出场率 0.01%"></div>
+            <div class="car-name"><b>萌星凯蒂</b><span>胜率 49.24% / 出场 0.01%</span></div>
+          </div>
+        </td>
+        <td>不动核心强度；增加组队随机增益、趣味与社交属性，降低使用门槛</td>
+      </tr>
+      <tr>
+        <td><span class="tag t-purple">强势观察</span></td>
+        <td>胜率 &gt; 52%</td>
+        <td>
+          <div class="car-cell">
+            <div class="car-thumb"><img src="assets/cars/koenigsegg-one1.png" alt="柯尼塞格 One:1" data-lb-title="柯尼塞格 One:1（高胜率样本）" data-lb-desc="调整前胜率 59.69%"></div>
+            <div class="car-name"><b>柯尼塞格 One:1</b><span>胜率 59.69%</span></div>
+          </div>
+        </td>
+        <td>优先微调触发条件/间隔/上限而非砍机制；并结合后续版本新车节奏综合判断</td>
+      </tr>
+      <tr>
+        <td><span class="tag t-blue">高热稀释</span></td>
+        <td>保有量极大<br>全段位胜率失真</td>
+        <td>
+          <div class="car-cell">
+            <div class="car-thumb"><img src="assets/cars/lotus-evija-x.png" alt="莲花 Evija X" data-lb-title="莲花 Evija X（高保有量稀释样本）" data-lb-desc="热度榜第 14 / 胜率榜第 98，机制极强但全段位胜率被新手稀释"></div>
+            <div class="car-name"><b>莲花 Evija X / 圣骑士</b><span>热度榜第 14 · 胜率榜第 98</span></div>
+          </div>
+        </td>
+        <td>严禁仅凭全段位低胜率盲目大加强；锁定高段位数据小步快调，稳住最大玩家基数体验</td>
+      </tr>
+    </table>
+  </div>
+</section>
+
+<!-- 03 -->
+<section id="demo">
+  <div class="sec-hd">
+    <h2><span class="num">03</span>交互 Demo：车库平衡诊断助手</h2>
+    <span class="sec-sub">纯前端规则引擎 + 实时车库 HUD 遥测视窗，可直接切换实车或拖动参数体验</span>
+  </div>
+  <div class="card">
+    <div class="demo">
+      <div class="ctl">
+        <label>① 一键载入真实双轴数据样本</label>
+        <div class="presets" id="presetsExact"></div>
+
+        <label>② 典型单轴 / 稀释情景演示（带实车立绘）</label>
+        <div class="presets" id="presetsSim"></div>
+
+        <label>胜率（%）</label>
+        <div class="row"><input type="range" id="wr" min="30" max="70" step="0.01"><input type="number" id="wrn" min="30" max="70" step="0.01"></div>
+
+        <label>出场率（%，对数滑块）</label>
+        <div class="row"><input type="range" id="pr" min="-2" max="1" step="0.0001"><input type="number" id="prn" min="0.01" max="10" step="0.01"></div>
+
+        <label>车辆保有量层级</label>
+        <select id="own">
+          <option value="low">常规 / 限定获取（新手稀释小）</option>
+          <option value="high">极高保有量（免费送 / 顶流热门车）</option>
+        </select>
+
+        <label>当前胜率统计口径</label>
+        <select id="tier">
+          <option value="all">全段位混算（含钻石及以下）</option>
+          <option value="top">传奇车手及以上（高段位净胜率）</option>
+        </select>
+
+        <label>第三轴：社区玩家点评倾向</label>
+        <select id="sent">
+          <option value="neu">中性 / 讨论平稳</option>
+          <option value="buff">呼声高：强烈呼吁加强 / 优化手感</option>
+          <option value="nerf">怨言高：呼吁削弱 / 对位体验极差</option>
+        </select>
+      </div>
+
+      <div>
+        <!-- Live HUD Garage Preview -->
+        <div class="demo-hud">
+          <div class="demo-hud-img">
+            <img id="demoCarImg" src="assets/cars/rocket-fox.png" alt="当前诊断车辆">
+          </div>
+          <div>
+            <div style="font-size:11px;color:var(--cyan);font-family:Consolas,monospace">ACTIVE VEHICLE TELEMETRY</div>
+            <div id="demoCarTitle" style="font-size:16px;font-weight:800;color:var(--strong)">火箭狐（S33 真实快照）</div>
+            <div id="demoCarSub" class="note">传说 · 竞速位 ｜ 官方改动对照：新增每 0.8s 获 5% 大招能量 + 强化组队解控</div>
+          </div>
+        </div>
+
+        <svg id="chart" viewBox="0 0 560 320" role="img" aria-label="胜率-出场率四象限图"></svg>
+        <div class="out" id="out"></div>
+      </div>
+    </div>
+    <p class="note" style="margin-top:10px">口径说明：「真实双轴样本」采用原文公开精确值；「典型情景演示」中的未公开出场率仅用于展示象限规则并已在副标题注明示意；出场率冷门分界线暂设 0.5%，实务中应取全车型分布中位数。</p>
+  </div>
+</section>
+
+<!-- 04 -->
+<section id="ai">
+  <div class="sec-hd">
+    <h2><span class="num">04</span>AI 产品方案：用大模型补齐「玩家点评」第三轴</h2>
+    <span class="sec-sub">架构设计与评估指标（注：本节为产品方案设计，目标值待实测验证）</span>
+  </div>
+  <div class="card c-yellow">
+    <b>痛点定义：</b>胜率与出场率有结构化后台报表，唯独第三轴「玩家为什么骂/捧某台车」散落在社区海量非结构化评论里，且充斥黑话简称（如「狐狐」= 火箭狐、「大牛/小牛」、「空窗期锁死」、「叠先机」）。人工爬楼抽样耗时长、覆盖窄、易受极端高声量带节奏影响。
+  </div>
+
+  <div class="flow">
+    <div class="st"><b>① 合规采集</b>官方社区 / TapTap / B 站公开评论</div><span class="ar">▸</span>
+    <div class="st"><b>② 预清洗</b>去重、过滤交易广告与异常刷屏账号</div><span class="ar">▸</span>
+    <div class="st"><b>③ 词典增强 + LLM 抽取</b>注入车辆别名表，输出结构化 JSON</div><span class="ar">▸</span>
+    <div class="st"><b>④ 三轴聚合看板</b>叠加胜率×出场率生成异常告警</div><span class="ar">▸</span>
+    <div class="st"><b>⑤ 策划人工复核</b>回溯原文证据链后进入排期</div>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <h3>结构化抽取 Prompt 设计（节选）</h3>
+<pre>【角色】你是《王牌竞速》平衡组舆情分析助手。
+【输入】玩家评论原文 + 车辆黑话映射表（如"小牛"=兰博基尼 Huracán STO、"黑夜"=布加迪 La Voiture Noire）。
+【约束】严格依据评论原文抽取；未提及或不确定填 "unknown"，严禁脱离原文推测。
+【输出 JSON】
+{
+  "cars": ["法拉利812 Competizione"],
+  "aspect": "数值强度|手感门槛|大招空窗|环境克制|外观涂装|获取成本",
+  "sentiment": "正面|中性|负面",
+  "demand": "呼吁加强|呼吁削弱|反对重做机制|无明确诉求",
+  "counter_by": ["暗夜魅影", "哈迪斯"],
+  "evidence": "自从势单力薄上线后，812空窗期一直被暗夜魅影和哈迪斯锁死"
+}</pre>
+      <p class="note">防幻觉关键设计：强制要求模型返回原文子串 `evidence`，程序自动校验 `comment.includes(evidence)`，不匹配直接拦截转人工。</p>
+    </div>
+    <div>
+      <h3>上线评估体系与风险护栏</h3>
+      <div class="tbl" style="margin-top:6px"><table style="min-width:0">
+        <tr><th>评估指标</th><th>评测方法</th><th>上线目标门槛</th></tr>
+        <tr><td>实体对齐准确率</td><td>200 条含黑话评论人工金标集</td><td>≥ 90%</td></tr>
+        <tr><td>诉求分类 Macro-F1</td><td>同上金标集四分类评测</td><td>≥ 0.80</td></tr>
+        <tr><td>原文证据可回溯率</td><td>脚本子串精确匹配校验</td><td>100%</td></tr>
+        <tr><td>人工复核耗时降幅</td><td>对比纯人工整理周报耗时</td><td>预计缩短 60%+</td></tr>
+      </table></div>
+      <div class="card c-red" style="margin-top:12px;padding:13px 15px">
+        <b style="color:var(--strong)">核心风险对策：</b>社区发声集中于硬核排位玩家（沉默大多数偏差），因此 AI 舆情看板<b>只解释根因与调整优先级，绝不脱离高段位胜率单独触发数值削弱</b>。
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 -->
+<section id="cases">
+  <div class="sec-hd">
+    <h2><span class="num">05</span>实车案例库：S33 快照 · 火箭狐深挖 · 五周年与 2.37 逐车点评</h2>
+    <span class="sec-sub">全部配齐真实车辆高清立绘（点击任意赛车图片可放大查看）</span>
+  </div>
+
+  <h3>5.1 S33 赛季真实调整数据（调整前快照 vs 官方方案）</h3>
+  <div class="tbl">
+    <table>
+      <tr><th>车辆 / 芯片（实图）</th><th>调整前数据快照</th><th>三轴诊断定位</th><th>官方实际调整方案与解读</th></tr>
+      <tr>
+        <td>
+          <div class="car-cell">
+            <div class="car-thumb"><img src="assets/cars/rocket-fox.png" alt="火箭狐" data-lb-title="火箭狐" data-lb-desc="S33 调整前胜率 39.75% / 出场率 0.14%"></div>
+            <div class="car-name"><b>火箭狐</b><span>传说 · 幻想竞速</span></div>
+          </div>
+        </td>
+        <td>胜率 <span class="hl">39.75%</span><br>出场 <span class="hl">0.14%</span></td>
+        <td><span class="tag t-red">双低</span> 颜值高但强度差的礼品点老车</td>
+        <td>被动新增「每 0.8 秒获 5% 大招能量」（加快大招循环、抬下限）<b>＋ 增强组队解控与自保</b></td>
+      </tr>
+      <tr>
+        <td>
+          <div class="car-cell">
+            <div class="car-thumb"><img src="assets/cars/kitty-star.png" alt="萌星凯蒂" data-lb-title="萌星凯蒂" data-lb-desc="S33 调整前胜率 49.24% / 出场率 0.01%"></div>
+            <div class="car-name"><b>萌星凯蒂</b><span>三丽鸥联动 · 竞速</span></div>
+          </div>
+        </td>
+        <td>胜率 49.24%<br>出场 <span class="hl">0.01%</span></td>
+        <td><span class="tag t-yellow">冷门非弱</span> 强度接近 50% 但几乎无人开</td>
+        <td>大招新增「奇数名次友方随机增益」（强化趣味与社交话题）<b>＋ 增强对友方组队增益</b></td>
+      </tr>
+      <tr>
+        <td>
+          <div class="car-cell">
+            <div class="car-thumb"><img src="assets/cars/kitty-cruiser.png" alt="凯蒂号" data-lb-title="凯蒂号" data-lb-desc="S33 调整前胜率 50.74% / 出场率 0.75%"></div>
+            <div class="car-name"><b>凯蒂号</b><span>联动赛车</span></div>
+          </div>
+        </td>
+        <td>胜率 50.74%<br>出场 0.75%</td>
+        <td><span class="tag t-yellow">稍强冷门</span> 胜率健康略偏冷</td>
+        <td>大招极速 +17 → <b>+18 km/h</b>（1 km/h 象征性小幅补强，唤醒关注）</td>
+      </tr>
+      <tr>
+        <td>
+          <div class="car-dual">
+            <div class="car-cell">
+              <div class="car-thumb"><img src="assets/cars/audi-ttrs.png" alt="奥迪 TT RS" data-lb-title="奥迪 TT RS" data-lb-desc="传统纯刷能量辅助车代表"></div>
+              <div class="car-name"><b>奥迪 TT RS</b><span>真实阵营 · 辅助</span></div>
+            </div>
+            <div class="car-cell">
+              <div class="car-thumb"><img src="assets/cars/aima-qingtian.png" alt="爱玛 晴天" data-lb-title="爱玛 晴天" data-lb-desc="联动两轮电动车 · 辅助位"></div>
+              <div class="car-name"><b>爱玛 晴天</b><span>联动 · 辅助</span></div>
+            </div>
+          </div>
+        </td>
+        <td>胜率 <span class="hl">43.38%</span></td>
+        <td><span class="tag t-red">偏弱</span> 缺乏对位能力、只能纯刷能量的传统辅助</td>
+        <td>大招辅助充能 18% → <b>21%</b>（数值回调）——本质是对纯辅助玩家群体的<b>体验安抚</b></td>
+      </tr>
+      <tr>
+        <td>
+          <div class="car-cell">
+            <div class="car-thumb"><img src="assets/cars/koenigsegg-one1.png" alt="柯尼塞格 One:1" data-lb-title="柯尼塞格 One:1" data-lb-desc="S33 调整前胜率 59.69%"></div>
+            <div class="car-name"><b>柯尼塞格 One:1</b><span>真实超跑</span></div>
+          </div>
+        </td>
+        <td>胜率 <span class="hl">59.69%</span></td>
+        <td><span class="tag t-purple">偏强反例</span> 高胜率但逆向微增</td>
+        <td>氮气充能 32.5% → <b>34.5%</b>——推测是为后续超高强度钥匙车「飞火流星」登场做生态铺垫</td>
+      </tr>
+      <tr>
+        <td>
+          <div class="car-cell">
+            <div class="car-thumb chip"><img src="assets/cars/chip-tiger.png" alt="至尊：啸风白虎" data-lb-title="至尊：啸风白虎（芯片）" data-lb-desc="开局集气量 5000 → 8000"></div>
+            <div class="car-name"><b>啸风白虎（芯片）</b><span>至尊外部芯片</span></div>
+          </div>
+        </td>
+        <td><span class="note">芯片无独立胜率榜</span></td>
+        <td><span class="tag t-gray">商业化拉动</span></td>
+        <td>开局集气量 5000 → <b>8000</b>——直接提升芯片购买吸引力，适配追求开局抢先手大招的特定阵容</td>
+      </tr>
+    </table>
+  </div>
+  <div class="quote">
+    <b>模型回看验证：</b>有胜率数据的 5 组车辆中，4 组完全符合三轴象限处方（双低补充能、冷门非弱加社交趣味、弱势辅助回调数值）。<b>唯一反例是柯尼塞格 One:1</b>（59.69% 胜率仍小幅上调充能），揭示真实商业游戏平衡还会叠加<b>「新版本商业化卡池铺垫」</b>这一第四维度。
+  </div>
+
+  <!-- 5.2 Deep Dive Duel -->
+  <h3 id="duel-fox" style="margin-top:28px">5.2 独立深挖：火箭狐 vs 英菲尼迪 Prototype（同源不同路）</h3>
+  <div class="duel-grid">
+    <div class="garage-card">
+      <div class="garage-top">
+        <span class="garage-badge">2021 礼品点老车 · 独立诊断主角</span>
+        <img src="assets/cars/rocket-fox.png" alt="火箭狐" data-lb-title="火箭狐（传说 · 幻想竞速）" data-lb-desc="大招【再燃装置】9秒悬浮加速 + 解控净化；S33 胜率 39.75% / 出场 0.14%">
+        <span class="garage-stat">WIN 39.75% | PICK 0.14%</span>
+      </div>
+      <div class="garage-body">
+        <div>
+          <h3 style="color:var(--neon)">火箭狐：高颜值「短途 + 净化」潜力股</h3>
+          <ul>
+            <li><b>长续航硬拐：</b>9 秒悬浮大招，与英菲尼迪同源的高极限硬拐手感。</li>
+            <li><b>核心差异壁垒：</b>开大后自带<span class="hl">解控与净化</span>——英菲尼迪最怕的「必定命中」与限速干扰，火箭狐开大期间不吃这套。</li>
+            <li><b>实战胜出场景：</b>在部分短途城市赛道表现反而优于英菲（无需漫长叠涡轮起速）。</li>
+            <li><b>2.34 官方改动（6/11）：</b>未改 9 秒大招时长，而是新增「点击涡轮 0.8s CD 获 5% 大招能量」，用充能频率抬高下限。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="garage-card">
+      <div class="garage-top">
+        <span class="garage-badge" style="color:var(--purple);border-color:rgba(192,132,252,0.45)">同源参照系 · 长续航无限大招</span>
+        <img src="assets/cars/infiniti-proto.png" alt="英菲尼迪 Prototype" data-lb-title="英菲尼迪 Prototype" data-lb-desc="同源硬拐竞速车，主打无限大招续航与隐身规避锁定，但怕必定命中与限速">
+        <span class="garage-stat">INFINITE ULT ARCHETYPE</span>
+      </div>
+      <div class="garage-body">
+        <div>
+          <h3 style="color:var(--purple)">英菲尼迪 Prototype：长图无限大招标杆</h3>
+          <ul>
+            <li><b>强项：</b>走「无限大招对位」路线，大招期间隐身可规避常规锁定干扰，长途上限高。</li>
+            <li><b>明显短板：</b>依赖涡轮逐步叠极速，<b>短途起速慢</b>；且隐身无法免疫「必定命中」与限速类硬压制。</li>
+          </ul>
+          <div class="card c-green" style="margin:12px 0 0;padding:12px 14px">
+            <b style="color:var(--green)">💡 我的差异化调优提案（动强度、不动机制）：</b>
+            <p style="font-size:13px;margin-top:4px">明确将火箭狐锚定在<b>「短途爆发 + 高频净化」</b>赛道：① 将每次使用涡轮 3 秒内极速加成由 +13 阶梯式上调至 <b>+15（上限 +17）</b>；② 或对标拉法 / 春风 450SR，设计<b>按涡轮次数触发高频净化</b>，验收目标为传奇段位胜率回升至 46%–49%。</p>
+          </div>
+        </div>
+        <div class="ref-strip">
+          <span class="ref-lbl">机制对标实车：</span>
+          <span class="car-pill" data-lb-src="assets/cars/ferrari-laferrari.png" data-lb-title="法拉利 LaFerrari（拉法）" data-lb-desc="高频净化/涡轮联动机制对标参考车型"><img src="assets/cars/ferrari-laferrari.png" alt="法拉利 LaFerrari">拉法 LaFerrari</span>
+          <span class="car-pill" data-lb-src="assets/cars/cfmoto-450sr.png" data-lb-title="春风 450SR" data-lb-desc="速度节首款机车，强化涡轮与解控机制参考"><img src="assets/cars/cfmoto-450sr.png" alt="春风 450SR">春风 450SR</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5.3 5th Anniversary & New Cars -->
+  <h3 style="margin-top:28px">5.3 五周年珍藏车与近期焦点新车（4 大展厅档案）</h3>
+  <div class="card c-yellow" style="margin-bottom:16px">
+    <b>读榜铁律：胜率 ≠ 真实强度。</b>免费发放或全网破圈的高热车（如圣骑士、莲花 Evija X）玩家基数极大，全段位胜率会被大量新手严重拉低；必须联合<b>「传奇车手以上段位 + 个人巅峰赛/组排占比 + 持有量」</b>三维交叉研判。
+  </div>
+
+  <div class="duel-grid">
+    <!-- Bugatti Veyron -->
+    <div class="garage-card">
+      <div class="garage-top">
+        <span class="garage-badge">稀世珍宝 · 钥匙珍藏</span>
+        <img src="assets/cars/bugatti-veyron.png" alt="布加迪 Veyron" data-lb-title="布加迪 Veyron（威龙）" data-lb-desc="持有量最高的两台钥匙珍藏车之一，经多轮削弱后已回归正常专精区间">
+        <span class="garage-stat">状态：已回调至健康线</span>
+      </div>
+      <div class="garage-body">
+        <div>
+          <h3>布加迪 Veyron —— 统治力收窄，回归正常</h3>
+          <ul>
+            <li><b>持有量：</b>全服持有量最高的两台钥匙珍藏车之一。</li>
+            <li><b>组合拳削弱：</b>削减快速叠被动节奏、削弱快速起步、下调极速及「敌方开大为自身供氮气」数值。</li>
+            <li><b>生态结果：</b>不再全图通吃，<b>短途统治地位已由玛莎拉蒂、赵云接棒</b>。</li>
+          </ul>
+        </div>
+        <div class="ref-strip">
+          <span class="ref-lbl">短途接棒车型：</span>
+          <span class="car-pill" data-lb-src="assets/cars/maserati-alfieri.png" data-lb-title="玛莎拉蒂 Alfieri" data-lb-desc="短途赛道接棒强势车型之一"><img src="assets/cars/maserati-alfieri.png" alt="玛莎拉蒂">玛莎拉蒂</span>
+          <span class="car-pill" data-lb-src="assets/cars/zhaoyun.png" data-lb-title="赵云" data-lb-desc="短途爆发接棒强势车型之一"><img src="assets/cars/zhaoyun.png" alt="赵云">赵云</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lotus Evija X -->
+    <div class="garage-card">
+      <div class="garage-top">
+        <span class="garage-badge">稀世珍宝 · 重点监控</span>
+        <img src="assets/cars/lotus-evija-x.png" alt="莲花 Evija X" data-lb-title="莲花 Evija X" data-lb-desc="热度榜第 14 / 胜率榜第 98｜单刷大招 11 秒、极速 +90km/h，典型高保有量胜率稀释强势车">
+        <span class="garage-stat">热度 #14 ｜ 胜率 #98</span>
+      </div>
+      <div class="garage-body">
+        <div>
+          <h3>莲花 Evija X —— 榜单被稀释的隐形霸主</h3>
+          <ul>
+            <li><b>典型稀释现象：</b>热度高居第 14，全服胜率仅排第 98，正是高持有量参差水平稀释榜单的教科书案例。</li>
+            <li><b>硬核机制：</b>大招与氮气动力双高；单刷大招长达 <b>11 秒、极速 +90 km/h</b>（「历久弥坚」无时限推进）。</li>
+            <li><b>监控判断：</b>近期虽未动刀，但底层数值极高，必须盯紧高端局净胜率。</li>
+          </ul>
+        </div>
+        <div class="ref-strip">
+          <span class="ref-lbl">同类高热稀释代表：</span>
+          <span class="car-pill" data-lb-src="assets/cars/paladin.png" data-lb-title="圣骑士" data-lb-desc="靠独特模型+社媒破圈起量的高保有量代表车"><img src="assets/cars/paladin.png" alt="圣骑士">圣骑士</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Suanni -->
+    <div class="garage-card">
+      <div class="garage-top poster">
+        <span class="garage-badge" style="color:var(--gold);border-color:rgba(251,191,36,0.55)">王牌补给新车 · 机制超标预警</span>
+        <img src="assets/cars/suanni.jpg" alt="狻猊" data-lb-title="狻猊（国风瑞兽 · 王牌补给新车）" data-lb-desc="大招加速 +60km/h 看似温和，但具备罕见的概率自身 100% 充能与极强团队先机增幅">
+        <span class="garage-stat">ULT +60km/h | 100% 自充能</span>
+      </div>
+      <div class="garage-body">
+        <div>
+          <h3>狻猊 —— 表面极速温和，实则充能机制超模</h3>
+          <ul>
+            <li><b>核心超标点：</b>大招 +60 km/h 不算夸张，但拥有极罕见的<b>概率自身 100% 充能</b>。</li>
+            <li><b>实战统治：</b>组排叠先机抢开大，配弱辅助也能打出强对位与巨额团队增幅；单刷成绩直逼一线竞速车。</li>
+            <li><b>削弱预案：</b>先观察高段位胜率；若持续超标，优先将 100% 自充能下调至 <span class="hl">75% 或 60%</span>，或削减团队集气增幅。</li>
+          </ul>
+        </div>
+        <div class="ref-strip">
+          <span class="ref-lbl">机制融合参照：</span>
+          <span class="car-pill" data-lb-src="assets/cars/formula-evo.png" data-lb-title="王牌方程式 EVO" data-lb-desc="狻猊机制参照系之一（王牌方程式 EVO + 保时捷 Taycan 结合体）"><img src="assets/cars/formula-evo.png" alt="王牌方程式 EVO">方程式 EVO</span>
+          <span class="car-pill" data-lb-src="assets/cars/porsche-taycan.png" data-lb-title="保时捷 Taycan Turbo S" data-lb-desc="狻猊机制参照系之二"><img src="assets/cars/porsche-taycan.png" alt="保时捷 Taycan">保时捷 Taycan</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Luosha -->
+    <div class="garage-card">
+      <div class="garage-top poster">
+        <span class="garage-badge" style="color:var(--green);border-color:rgba(52,211,153,0.55)">王牌补给新车 · 天平对位克制</span>
+        <img src="assets/cars/luosha.jpg" alt="罗刹" data-lb-title="罗刹（王牌补给 · 偏干扰天平车）" data-lb-desc="具备独特混乱机制，针对性克制游龙惊鸿、以太等多次多段充能车型">
+        <span class="garage-stat">天平位 · 混乱克制</span>
+      </div>
+      <div class="garage-body">
+        <div>
+          <h3>罗刹 —— 生态健康的针对型天平车</h3>
+          <ul>
+            <li><b>整体定位：</b>强度可控、偏向干扰压制的天平位新车。</li>
+            <li><b>战术价值：</b>核心「混乱」能力专门克制依赖<b>多次多段高频充能</b>的体系车，作为环境针对卡设计合理。</li>
+          </ul>
+        </div>
+        <div class="ref-strip">
+          <span class="ref-lbl">精准克制目标：</span>
+          <span class="car-pill" data-lb-src="assets/cars/youlong.png" data-lb-title="游龙惊鸿" data-lb-desc="多段充能代表车型，受罗刹混乱机制明显克制"><img src="assets/cars/youlong.png" alt="游龙惊鸿">游龙惊鸿</span>
+          <span class="car-pill" data-lb-src="assets/cars/ether.png" data-lb-title="以太" data-lb-desc="多段充能辅助代表车型，受罗刹混乱机制克制"><img src="assets/cars/ether.png" alt="以太">以太</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5.4 2.37 Full Car Table -->
+  <h3 style="margin-top:28px">5.4 2.37 版本平衡性调整逐车实图点评（2026/9/17 · 共 15 款）</h3>
+  <div class="tbl">
+    <table>
+      <tr><th>调整赛车（实图）</th><th>2.37 官方改动内容</th><th>我的实战诊断与独立点评</th></tr>
+      <tr>
+        <td><div class="car-cell"><div class="car-thumb"><img src="assets/cars/frost-soul.png" alt="寒霜冰魄" data-lb-title="寒霜冰魄（传说 · 干扰）" data-lb-desc="2.37 机制调整后实战冰冻控制更硬"></div><div class="car-name"><b>寒霜冰魄</b><span>盲盒传说 · 干扰</span></div></div></td>
+        <td>改机制：表面削弱对闪现车的干扰，实则转为更硬的控制</td>
+        <td>组队实战常能稳定<b>冰中 1–2 次</b>，<span class="hl">硬控压制力明降暗升</span></td>
+      </tr>
+      <tr>
+        <td><div class="car-cell"><div class="car-thumb"><img src="assets/cars/paladin.png" alt="圣骑士" data-lb-title="圣骑士" data-lb-desc="2.37 大招动力 +8 → +10"></div><div class="car-name"><b>圣骑士</b><span>高保有热门竞速</span></div></div></td>
+        <td>增强大招动力（+8 → <b>+10</b>）</td>
+        <td>配专属圣骑士芯片出弯提速显著，已可<b>平替「圣骑士 + 神剑号芯片」</b>老带法</td>
+      </tr>
+      <tr>
+        <td><div class="car-cell"><div class="car-thumb"><img src="assets/cars/pagani-huayra.png" alt="帕加尼 Huayra" data-lb-title="帕加尼 Huayra" data-lb-desc="芯片槽由三角改为菱形，提升自充能与单刷手感"></div><div class="car-name"><b>帕加尼 Huayra</b><span>老牌情怀氪金车</span></div></div></td>
+        <td>芯片槽微调（三角形 → <b>菱形</b>）</td>
+        <td>抬升自充能与单刷表现；印证「呼声 ≠ 强度，高情怀车用芯片槽优化做体验安抚」</td>
+      </tr>
+      <tr>
+        <td><div class="car-cell"><div class="car-thumb"><img src="assets/cars/cfmoto-450sr.png" alt="春风 450SR" data-lb-title="春风 450SR" data-lb-desc="强化涡轮极速 +50 → +45，净化移出大招"></div><div class="car-name"><b>春风 450SR</b><span>首款联动机车</span></div></div></td>
+        <td>强化涡轮极速 +50 → <b>+45</b>，净化移出大招</td>
+        <td>因在<b>街头模式长期霸榜</b>，下调极速上限并拆出净化压制统治力，合情合理</td>
+      </tr>
+      <tr>
+        <td><div class="car-cell"><div class="car-thumb"><img src="assets/cars/zen.png" alt="禅" data-lb-title="禅" data-lb-desc="调整初速度与起步加速度，增强大招稳定性"></div><div class="car-name"><b>禅</b><span>社媒高人气赛车</span></div></div></td>
+        <td>优化初速度 / 起步加速度，增强大招</td>
+        <td>老牌社媒流量神车，补齐起步短板后大招节奏更稳</td>
+      </tr>
+      <tr>
+        <td><div class="car-cell"><div class="car-thumb"><img src="assets/cars/ferrari-812.png" alt="法拉利 812 Competizione" data-lb-title="法拉利 812 Competizione" data-lb-desc="受暗夜魅影/哈迪斯克制，建议进一步延长无法选中时间"></div><div class="car-name"><b>法拉利 812</b><span>Competizione</span></div></div></td>
+        <td>基础数值加强</td>
+        <td>受「势单力薄」及 <b>暗夜魅影 / 哈迪斯</b> 克制，组排出场持续走低；建议再<span class="hl">延长「无法选中」时间</span>保护大招空窗期</td>
+      </tr>
+      <tr>
+        <td><div class="car-cell"><div class="car-thumb"><img src="assets/cars/excalibur.png" alt="神剑号" data-lb-title="神剑号" data-lb-desc="高频解控 + 多段大招充能 + 三种芯片加持"></div><div class="car-name"><b>神剑号</b><span>2.36 延续强势</span></div></div></td>
+        <td>2.36 版本增强后观察</td>
+        <td>组队竞速「全能六边形战士」：高频解控 + 多段充能 + 三芯片加持，山路表现极佳</td>
+      </tr>
+      <tr>
+        <td><div class="car-cell"><div class="car-thumb"><img src="assets/cars/bugatti-divo.png" alt="布加迪 Divo" data-lb-title="布加迪 Divo" data-lb-desc="缩短技能空窗期，大招衔接更丝滑"></div><div class="car-name"><b>布加迪 Divo</b><span>真实超跑</span></div></div></td>
+        <td>大招空窗期缩短</td>
+        <td>减少断档罚站感，大招循环衔接更顺畅</td>
+      </tr>
+      <tr>
+        <td><div class="car-cell"><div class="car-thumb"><img src="assets/cars/bugatti-lvn.png" alt="布加迪 La Voiture Noire（黑夜之声）" data-lb-title="布加迪 黑夜之声（La Voiture Noire）" data-lb-desc="初始速度、初始能量、大招速度全面上调"></div><div class="car-name"><b>布加迪 黑夜之声</b><span>La Voiture Noire</span></div></div></td>
+        <td>初始速度↑、初始能量↑、大招速度↑</td>
+        <td>依据「铸就巅峰」广泛使用数据定向加强，芯片搭配上下限同步抬高</td>
+      </tr>
+      <tr>
+        <td><div class="car-cell"><div class="car-thumb"><img src="assets/cars/overload-pioneer.png" alt="过载先锋" data-lb-title="过载先锋" data-lb-desc="平民补给车增强：减少耐久损失"></div><div class="car-name"><b>过载先锋</b><span>平民补给阵营</span></div></div></td>
+        <td>增强：减少耐久损失</td>
+        <td>缓解自损副作用，平民车手实战容错率更高</td>
+      </tr>
+      <tr>
+        <td><div class="car-cell"><div class="car-thumb"><img src="assets/cars/lambo-huracan-sto.png" alt="兰博基尼 Huracán STO（小牛）" data-lb-title="小牛 · 兰博基尼 Huracán STO" data-lb-desc="原核心特色为开启大招时速度越慢效果越强；2.37 机制大改引发争议"></div><div class="car-name"><b>小牛 Huracán STO</b><span>平民补给 · 兰博基尼</span></div></div></td>
+        <td>机制大改（转向类似莲花的反向机制）</td>
+        <td><b>持保留反对意见：</b>原「速度越慢 → 增益越强」的后追翻盘特色极佳，<b>应调数值优化而非废除原机制</b></td>
+      </tr>
+      <tr>
+        <td><div class="car-cell"><div class="car-thumb"><img src="assets/cars/toyota-ae86.png" alt="丰田 AE86" data-lb-title="丰田 AE86（Sprinter Trueno GT Apex）" data-lb-desc="降低芯片门槛，让平民玩家首大更快闪出"></div><div class="car-name"><b>丰田 AE86</b><span>平民补给情怀车</span></div></div></td>
+        <td>降低芯片配置要求</td>
+        <td>典型的「降门槛」调法：让<b>首个大招更快闪出</b>，对缺高阶芯片的平民极友好</td>
+      </tr>
+      <tr>
+        <td><div class="car-cell"><div class="car-thumb"><img src="assets/cars/lambo-svj.png" alt="兰博基尼 Aventador SVJ" data-lb-title="兰博基尼（Aventador SVJ 代表）" data-lb-desc="2.37 机制向调整观察对象"></div><div class="car-name"><b>兰博基尼</b><span>机制向调整</span></div></div></td>
+        <td>机制向调整</td>
+        <td>改动涉及底层手感循环，需结合后续高段位出场率持续观察</td>
+      </tr>
+      <tr>
+        <td><div class="car-cell"><div class="car-thumb"><img src="assets/cars/vw-golf-gti.png" alt="一汽-大众 GOLF GTI" data-lb-title="大众（一汽-大众 GOLF GTI）" data-lb-desc="缓解过载后的耐久持续损失，提升高压对局存活率"></div><div class="car-name"><b>大众 GOLF GTI</b><span>减少耐久损耗</span></div></div></td>
+        <td>减少耐久损失</td>
+        <td>针对高对抗房间缓解耐久焦虑，抗干扰存活更久</td>
+      </tr>
+      <tr>
+        <td><div class="car-cell"><div class="car-thumb"><img src="assets/cars/mclaren-720s.png" alt="迈凯伦 720S" data-lb-title="迈凯伦 720S" data-lb-desc="概率触发氮气增强，配合赋能体系充能极快"></div><div class="car-name"><b>迈凯伦 720S</b><span>真实超跑 · 竞速</span></div></div></td>
+        <td>概率触发氮气效果增强</td>
+        <td>概率型词条一上调实战体感跨度极大；叠加当前<b>赋能</b>环境后氮气充能效率极高</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="ref-strip" style="margin-top:10px">
+    <span class="ref-lbl">812 生态克制链关联实车：</span>
+    <span class="car-pill" data-lb-src="assets/cars/dark-phantom.png" data-lb-title="暗夜魅影" data-lb-desc="环境克制链代表干扰车，压制法拉利 812 组排生存空间"><img src="assets/cars/dark-phantom.png" alt="暗夜魅影">暗夜魅影</span>
+    <span class="car-pill" data-lb-src="assets/cars/hades.png" data-lb-title="哈迪斯" data-lb-desc="首发天平位代表车，对传统竞速车形成强力阵容克制"><img src="assets/cars/hades.png" alt="哈迪斯">哈迪斯</span>
+  </div>
+
+  <div class="quote">
+    <b>2.37 版本操盘主线总结：「控霸榜、稳热门、抬平民」</b>——精准削弱街头霸主（春风 450SR），定向抬升大保有量主力车（圣骑士、黑夜之声），并为平民补给车池（过载先锋 / 小牛 / AE86）托底。整体遵循<b>约 3 周一调、「两次小调 → 一次大调」</b>的健康节奏。
+  </div>
+</section>
+
+<!-- 06 -->
+<section id="ops">
+  <div class="sec-hd">
+    <h2><span class="num">06</span>运营向提案与游戏 GUI 交互原型</h2>
+    <span class="sec-sub">把「文字建议」落地为可点击体验的游戏 HUD 界面 + 期望值成本测算 + A/B 实验方案</span>
+  </div>
+
+  <div class="grid2">
+    <!-- GUI Prototype 1: Lucky Coin Crate Simulator -->
+    <div class="gui-window">
+      <div class="gui-topbar">
+        <span>🎁 游戏 GUI 原型 ①+④：日常纪念币「星秒惊喜」开箱模拟器</span>
+        <span id="probToggle" style="cursor:pointer;color:var(--cyan);text-decoration:underline">概率公示 ?</span>
+      </div>
+      <div id="probNote" class="note" style="display:none;margin-bottom:10px;background:rgba(0,0,0,0.45);padding:8px 10px;border-radius:6px;border:1px solid var(--line)">
+        合规公示（方案 A）：传说暴击 300 纪念币（1%）｜稀有翻倍 60 纪念币（4%）｜常规保底 30 纪念币（95%）。数学期望 = 0.95×30 + 0.04×60 + 0.01×300 = <b>33.9 币/次</b>（较固定 30 币成本 +13%）。
+      </div>
+
+      <div class="crate-stage" id="crateStage">
+        <div class="crate-icon" id="crateIcon">
+          <svg viewBox="0 0 96 96" width="80" height="80">
+            <defs>
+              <linearGradient id="cg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#38bdf8"/><stop offset="50%" stop-color="#2563eb"/><stop offset="100%" stop-color="#fbbf24"/>
+              </linearGradient>
+            </defs>
+            <polygon points="48,6 88,26 88,70 48,90 8,70 8,26" fill="rgba(15,23,42,0.9)" stroke="url(#cg)" stroke-width="3"/>
+            <polygon points="48,6 88,26 48,46 8,26" fill="rgba(56,189,248,0.25)" stroke="#38bdf8" stroke-width="1.5"/>
+            <line x1="48" y1="46" x2="48" y2="90" stroke="#38bdf8" stroke-width="2"/>
+            <circle cx="48" cy="46" r="9" fill="#fbbf24" stroke="#fff" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="crate-result" id="crateResult">点击下方按钮体验开箱仪式感</div>
+        <div class="note" id="crateSub">对标《荒野乱斗》星秒惊喜 / 《CODM》开箱分级光效反馈</div>
+      </div>
+
+      <div class="crate-actions">
+        <button class="gui-btn" id="btnDraw1">开启今日活跃宝箱 ×1</button>
+        <button class="gui-btn alt" id="btnDraw10">模拟 10 连抽（测算期望）</button>
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);cursor:pointer">
+          <input type="checkbox" id="skipAnim"> 跳过动画（高频玩家护栏）
+        </label>
+      </div>
+
+      <div class="crate-stats">
+        <span>累计开启：<b id="stCount" style="color:var(--strong)">0</b> 次</span>
+        <span>累计获得：<b id="stTotal" style="color:var(--gold)">0</b> 纪念币</span>
+        <span>实测单次均值：<b id="stAvg" style="color:var(--cyan)">—</b>（理论 33.9）</span>
+      </div>
+    </div>
+
+    <!-- Proposal 1 & 4 Metrics Breakdown -->
+    <div class="card c-green" style="margin:0;display:flex;flex-direction:column;justify-content:space-between">
+      <div>
+        <h3>提案 ① &amp; ④：固定 30 纪念币 → 分级光效概率宝箱</h3>
+        <ul>
+          <li><b>痛点与假设：</b>每日任务固定领 30 纪念币毫无波澜；引入「保底不亏 + 1% 暴击 300 币」可变比率强化（Variable Ratio）+ 三阶光效动画，能显著提升日活完成率。</li>
+          <li><b>双方案经济账对比：</b>
+            <ul>
+              <li><b>方案 A（不降保底 · 推荐）：</b>95%→30 / 4%→60 / 1%→300，期望 <b>33.9 币</b>（通胀 +13%，零负面舆情）。</li>
+              <li><b>方案 B（预算严控持平）：</b>95%→26 / 4%→60 / 1%→300，期望 <b>30.1 币</b>（总产出不变，但日常少 4 币易引发“暗改削福利”吐槽）。</li>
+            </ul>
+          </li>
+          <li><b>A/B 实验与护栏指标：</b>按 UID 分流测试 14 天；主看<b>每日活跃度 70 档达成率、7 日留存</b>；护栏盯紧<b>纪念币商店消耗速度</b>与<b>动画跳过率</b>（必须保留一键跳过按钮）。</li>
+        </ul>
+      </div>
+      <p class="note">合规底线：严格遵循主管部门规定，在活动规则页清晰公示各档位精确概率。</p>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-top:16px">
+    <!-- GUI Prototype 2: Independent Double Rebate Entry -->
+    <div class="gui-window" style="border-color:rgba(56,189,248,0.45)">
+      <div class="gui-topbar">
+        <span>⚡ 游戏 GUI 原型 ②：限时双倍返利「独立一级入口」</span>
+        <span style="color:#fda4af;font-family:Consolas,monospace">倒计时 02天 14:28:19</span>
+      </div>
+      <div style="font-size:12.5px;color:var(--text);margin-bottom:8px">
+        对标《CODM》限时双倍充值：从「福利二级折叠页」提级为主界面独立限时强刺激面板，充多少额外返多少：
+      </div>
+      <div class="rebate-tiers">
+        <div class="rebate-item">
+          <span class="corner">200% 返利</span>
+          <div style="font-size:12px;color:var(--muted)">轻度破冰档</div>
+          <div class="amt">60 纪念币</div>
+          <div class="bonus">+ 额外赠 60</div>
+          <span class="price">¥ 6 限时特惠</span>
+        </div>
+        <div class="rebate-item" style="border-color:var(--gold);box-shadow:0 0 16px rgba(251,191,36,0.18)">
+          <span class="corner">主推爆款</span>
+          <div style="font-size:12px;color:var(--muted)">通行证/补给档</div>
+          <div class="amt">680 纪念币</div>
+          <div class="bonus">+ 额外赠 680</div>
+          <span class="price" style="background:linear-gradient(90deg,#f59e0b,#d97706);color:#090d16">¥ 68 立即抢购</span>
+        </div>
+        <div class="rebate-item">
+          <span class="corner">满额封顶</span>
+          <div style="font-size:12px;color:var(--muted)">重度车手档</div>
+          <div class="amt">3280 纪念币</div>
+          <div class="bonus">+ 额外赠 3280</div>
+          <span class="price">¥ 328 限时双倍</span>
+        </div>
+      </div>
+      <p class="note" style="margin-top:10px">核心指标：一级入口点击率 (CTR)、首充破冰转化率、活动期 ARPPU；护栏指标：活动结束后 14 天付费回落斜率（监控是否过度透支自然充值）。</p>
+    </div>
+
+    <!-- Proposal 3: Car Skins vs Character Outfits -->
+    <div class="card c-blue" style="margin:0;display:flex;flex-direction:column;justify-content:space-between">
+      <div>
+        <h3>提案 ③：商业化美术排期重分配——减「人物时装」，加「车辆涂装」</h3>
+        <ul>
+          <li><b>现象洞察：</b>近年车手人物时装上架密度过高，而赛车游戏局内 95% 的比赛时长里，玩家视觉焦点 100% 锁定在<b>「车身尾流、氮气特效与车体涂装」</b>上，人物仅在结算与大厅短暂露出。</li>
+          <li><b>数据验证前置：</b>拉取近 6 个月上架的人物时装 vs 车辆涂装后台报表，对比<b>单款平均流水、付费渗透率与研发工时 ROI</b>。</li>
+          <li><b>落地策略：</b>为高保有量常青车（如圣骑士、莲花 Evija X、火箭狐等）扩充中腰部直售精品涂装，承接大众车手长尾付费意愿。</li>
+        </ul>
+      </div>
+      <div class="ref-strip">
+        <span class="ref-lbl">高保有涂装潜力载体：</span>
+        <span class="car-pill" data-lb-src="assets/cars/paladin.png" data-lb-title="圣骑士" data-lb-desc="玩家基数大，优质车辆涂装付费转化潜力高"><img src="assets/cars/paladin.png" alt="圣骑士">圣骑士</span>
+        <span class="car-pill" data-lb-src="assets/cars/rocket-fox.png" data-lb-title="火箭狐" data-lb-desc="外观底子极佳的经典高颜值车型"><img src="assets/cars/rocket-fox.png" alt="火箭狐">火箭狐</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 Full Car Gallery -->
+<section id="garage">
+  <div class="sec-hd">
+    <h2><span class="num">07</span>全报告实车与芯片高清图鉴墙（共 36 款）</h2>
+    <span class="sec-sub">本报告提及的每一台主车、对标车与核心芯片实图汇总，点击任意卡片可高清检视</span>
+  </div>
+  <div class="wall-grid" id="garageWall"></div>
+</section>
+
+<!-- 08 Retro -->
+<section id="retro">
+  <div class="sec-hd">
+    <h2><span class="num">08</span>客观复盘与下一步迭代计划</h2>
+    <span class="sec-sub">诚实交代当前数据边界与验证路线</span>
+  </div>
+  <div class="grid2">
+    <div class="card c-yellow">
+      <h3>当前局限性（边界坦诚说明）</h3>
+      <ul>
+        <li><b>外部数据颗粒度受限：</b>目前仅能获取官方公开调整数值与全服综合榜单，缺乏后台「传奇车手及以上分段位净胜率」明细，部分拆解结合排位实战经验。</li>
+        <li><b>商业化因子权重未量化：</b>柯尼塞格 One:1 的逆向加强说明新卡池铺垫会影响平衡决策，当前纯竞技三轴模型尚未纳入商业化排期变量。</li>
+        <li><b>AI 舆情管线待实测：</b>第 04 节 LLM 抽取 Prompt 与 90% 准确率门槛目前为产品设计指标，尚未跑完真实评论金标集评测。</li>
+      </ul>
+    </div>
+    <div class="card c-blue">
+      <h3>下一步演进计划（MVP 路线）</h3>
+      <ul>
+        <li><b>跑通 V0 真实舆情评测：</b>采集 TapTap / B 站 300 条 2.37 版本评论，用大模型实跑打标并公开实测 Precision / Recall 误差分析报告。</li>
+        <li><b>版本前瞻盲测：</b>在下一轮平衡公告发布前先冻结本模型的预测清单，公告发布后逐车复盘命中率，形成闭环迭代记录。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+  <div class="lb-box">
+    <button class="lb-close" id="lbClose" aria-label="关闭">✕</button>
+    <div class="lb-img-wrap"><img id="lbImg" src="" alt=""></div>
+    <div class="lb-title" id="lbTitle"></div>
+    <div class="lb-desc" id="lbDesc"></div>
+  </div>
 </div>
 
-<div class="card card-green">
-  <h3>🚗 莲花 Evija X（稀世珍宝 · 钥匙珍藏）—— 未调整，但需重点观察</h3>
-  <ul>
-    <li><b>近期未做平衡调整</b>，但依旧是一辆数值很高的强势车。</li>
-    <li><b>榜单：</b>近版 <span class="hl">热度榜第 14</span>、<span class="hl">胜率榜第 98</span>——胜率排名靠后，正是被"保有量大、玩家水平参差"稀释的典型（呼应上面那条前提）。</li>
-    <li><b>机制强：</b>大招动力与普通氮气动力都很高；<b>单刷大招时长 11 秒</b>、极速 +90km/h（大招「历久弥坚」无时限加速推进）。</li>
-    <li><b>我的判断：</b>无论从热度还是设计强度看，这都是<b>需要被重点观察</b>的车——后续版本的数值、排名、胜率都值得盯。</li>
-  </ul>
-</div>
+<footer>
+  <div class="wrap">
+    杜明阳 ｜ AI 产品经理实习求职作品集 ｜ 车辆平衡数据基于《王牌竞速》公开公告整理（榜单快照：2026/9/21）<br>
+    车辆立绘与游戏视觉素材版权归网易《王牌竞速》官方所有，本页仅用于个人求职产品分析演示，与官方无关。
+  </div>
+</footer>
 
-<div class="card card-blue">
-  <h3>🆕 狻猊（王牌补给 · 近期最受关注的新车）—— 数值不高，机制却超标</h3>
-  <ul>
-    <li><b>数值：</b>大招加速 <span class="hl">60km/h</span>——不算高。</li>
-    <li><b>但核心在：</b>对<b>自身充能 100%</b>（虽为概率触发），这是<b>很少有车能达到</b>的水平。</li>
-    <li><b>组队竞速：</b>靠"叠先机"先开出大招；队友哪怕配一个能量较弱的辅助车，也能打出好对位，且<span class="hl">给队友的增幅巨大</span>。</li>
-    <li><b>单刷：</b>靠 100% 命中大招叠先机 + 速度增益 buff，能跑出<b>堪比竞速车</b>的成绩。</li>
-    <li><b>相似车：</b>像 <b>王牌方程式 EVO</b> + <b>保时捷 Taycan</b> 的结合体，但狻猊<b>数值高得多</b>，且自身对位能力非常强。</li>
-    <li><b>我的判断：</b>先<b>观察</b>。若胜率持续偏高，就从"100% 大招"下手——砍到 <span class="hl">75% 甚至 60%</span>，或削其额外加速 / 给队友的集气能力。</li>
-  </ul>
-</div>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
 
-<div class="card card-purple">
-  <h3>🆕 罗刹（王牌补给 · 天平车）—— 偏干扰的对位克制</h3>
-  <ul>
-    <li>是一辆比较平衡的、<b>偏干扰的天平车</b>。</li>
-    <li><b>混乱能力</b>能有效克制"对方多次多段充能"的车——比如 <b>游龙</b>、<b>以太</b>，对特定车的克制比较强。</li>
-  </ul>
-</div>
+  // 1. Hero Showcase Stage Data
+  var HERO_CARS = [
+    { name: "火箭狐", tag: "双低 · 39.75%", cls: "t-red", img: "assets/cars/rocket-fox.png", jump: "#duel-fox", desc: "S33 调整前胜率 39.75% / 出场 0.14%｜高颜值礼品点车，提案强化短途与高频净化" },
+    { name: "莲花 Evija X", tag: "热度 #14 · 稀释典型", cls: "t-blue", img: "assets/cars/lotus-evija-x.png", jump: "#cases", desc: "稀世珍宝钥匙车｜单刷大招 11 秒 +90km/h，高保有量稀释全服胜率的代表" },
+    { name: "狻猊", tag: "2026 新车 · 100% 自充能", cls: "t-yellow", img: "assets/cars/suanni.jpg", jump: "#cases", desc: "王牌补给焦点新车｜表面大招 +60km/h 温和，实则概率 100% 自充能机制超模" },
+    { name: "罗刹", tag: "2026 新车 · 混乱克制", cls: "t-purple", img: "assets/cars/luosha.jpg", jump: "#cases", desc: "王牌补给天平位新车｜混乱机制精准克制游龙惊鸿、以太等多段充能车" },
+    { name: "柯尼塞格 One:1", tag: "胜率 59.69% · 反例", cls: "t-purple", img: "assets/cars/koenigsegg-one1.png", jump: "#cases", desc: "S33 胜率 59.69% 仍小幅增强充能，揭示新版本商业化卡池铺垫维度" },
+    { name: "春风 450SR", tag: "街头霸榜 · 2.37 回调", cls: "t-blue", img: "assets/cars/cfmoto-450sr.png", jump: "#cases", desc: "首款联动机车｜2.37 强化涡轮极速 +50→+45 并移出大招净化，压制街头统治力" }
+  ];
+  var hTabs = $("heroTabs");
+  HERO_CARS.forEach(function(c, idx){
+    var b = document.createElement("button");
+    b.textContent = c.name;
+    if(idx === 0) b.className = "active";
+    b.onclick = function(){
+      var img = $("heroCarImg");
+      img.src = c.img; img.alt = c.name;
+      img.setAttribute("data-lb-title", c.name);
+      img.setAttribute("data-lb-desc", c.desc);
+      $("heroCarName").textContent = c.name;
+      var tg = $("heroCarTag");
+      tg.textContent = c.tag; tg.className = "tag " + c.cls;
+      $("heroCarJump").href = c.jump;
+      Array.prototype.forEach.call(hTabs.children, function(el, i){ el.classList.toggle("active", i === idx); });
+    };
+    hTabs.appendChild(b);
+  });
 
-<h2>五、2.37 平衡性调整逐车点评（2026/9/17）</h2>
-<div class="card card-blue">
-  <p class="big">2.37（9/17）这轮调整面很广，横跨机制、数值、被动与芯片。下面按车逐条过——每条都是"改动 + 我的判断"。</p>
-</div>
+  // 2. Interactive Quadrant Diagnostic Demo
+  var EXACT_PRESETS = [
+    { n: "火箭狐", wr: 39.75, pr: 0.14, own: "low", tier: "all", sent: "buff", img: "assets/cars/rocket-fox.png", sub: "S33 真实快照 ｜ 传说竞速位 ｜ 官方实装：每 0.8s 获 5% 大招能量 + 组队解控" },
+    { n: "萌星凯蒂", wr: 49.24, pr: 0.01, own: "low", tier: "all", sent: "neu", img: "assets/cars/kitty-star.png", sub: "S33 真实快照 ｜ 联动竞速位 ｜ 官方实装：新增奇数名次友方随机增益（加趣味）" },
+    { n: "凯蒂号", wr: 50.74, pr: 0.75, own: "low", tier: "all", sent: "neu", img: "assets/cars/kitty-cruiser.png", sub: "S33 真实快照 ｜ 联动车 ｜ 官方实装：大招极速 +17 → +18 km/h 小幅唤醒" }
+  ];
+  var SIM_PRESETS = [
+    { n: "柯尼塞格 One:1（高胜率）", wr: 59.69, pr: 0.65, own: "low", tier: "top", sent: "neu", img: "assets/cars/koenigsegg-one1.png", sub: "S33 胜率 59.69%（出场率为情景演示值）｜ 高胜率观察区" },
+    { n: "奥迪 TT RS（弱辅助）", wr: 43.38, pr: 0.30, own: "low", tier: "all", sent: "buff", img: "assets/cars/audi-ttrs.png", sub: "S33 胜率 43.38%（出场率为情景演示值）｜ 纯刷能量辅助体验安抚" },
+    { n: "莲花 Evija X（稀释演示）", wr: 47.20, pr: 3.20, own: "high", tier: "all", sent: "neu", img: "assets/cars/lotus-evija-x.png", sub: "高保有量稀释情景演示（热度 #14 / 胜率 #98）｜ 触发全段位口径稀释预警" },
+    { n: "法拉利 812（被克制）", wr: 46.50, pr: 0.42, own: "low", tier: "top", sent: "buff", img: "assets/cars/ferrari-812.png", sub: "环境克制情景演示 ｜ 受暗夜魅影/哈迪斯压制，建议延长无法选中时间" }
+  ];
 
-<table>
-  <tr><th>车辆</th><th>2.37 改动（2026/9/17）</th><th>我的点评</th></tr>
-  <tr><td><strong>寒霜冰魄</strong></td><td>改机制：看似削了对"闪现车"的干扰，实则转成更强的控制</td><td>实战 / 组队里常能<b>冰到 1–2 次</b>，<span class="hl">控制力↑</span>，比单纯干扰更硬</td></tr>
-  <tr><td><strong>圣骑士</strong></td><td>增强大招动力（+8 → +10）</td><td>配<b>圣骑士芯片</b>时出弯更强，甚至能<b>平替"圣骑士 + 神剑号芯片"</b>的带法</td></tr>
-  <tr><td><strong>帕加尼 Huayra</strong></td><td>微调（芯片槽 三角 → 菱形）</td><td>抬了<b>自充能</b>与<b>单刷</b>表现</td></tr>
-  <tr><td><strong>春风 450SR</strong></td><td>效果平衡（强化涡轮极速 +50 → +45，净化移出大招）</td><td>因为<b>街头长期霸榜</b>，压一压统治力，合理</td></tr>
-  <tr><td><strong>禅</strong></td><td>调初速度 / 起步加速度，增强大招</td><td>老牌"社媒神车"，大招更稳、更能打</td></tr>
-  <tr><td><strong>法拉利 812</strong></td><td>数值加强</td><td>自从 <b>势单力薄</b> 上线后，在 <b>暗夜魅影 / 哈迪斯</b> 的克制下，812 组排出场率进一步下滑。我认为还该再<b>加强自保</b>：<span class="hl">延长"无法选中"时间</span>，别让它大招空窗期被持续锁定</td></tr>
-  <tr><td><strong>神剑号</strong>（2.36 增强）</td><td>增强</td><td>组队竞速的<b>"全能车"</b>：高频解控 + 多段大招充能 + 三种芯片加持，山路段好用</td></tr>
-  <tr><td><strong>布加迪 Divo</strong></td><td>空窗期减少</td><td>大招衔接更顺</td></tr>
-  <tr><td><strong>布加迪 黑夜之声</strong></td><td>初始速度↑、初始能量↑、大招速度↑</td><td>依据<b>"铸就巅峰"的玩家数据</b>（广泛使用）决定加强，芯片上下限都更高</td></tr>
-  <tr><td><strong>过载先锋</strong>（平民补给）</td><td>增强</td><td>减少耐久损失，发挥更充分</td></tr>
-  <tr><td><strong>小牛</strong>（平民补给）</td><td>机制大改（据说像莲花的"反向机制"）</td><td>我不太认同这个改：小牛原本"<b>速度越慢 → 速度越快</b>"的机制本身就很好，<b>应该优化而不是取消</b></td></tr>
-  <tr><td><strong>丰田 AE86</strong>（平民补给）</td><td>降低芯片要求</td><td>让<b>首个大招更快闪出</b>，平民向友好</td></tr>
-  <tr><td><strong>兰博基尼</strong></td><td>改机制</td><td>机制向调整，待观察</td></tr>
-  <tr><td><strong>大众</strong></td><td>减少耐久损失</td><td>抗压更久</td></tr>
-  <tr><td><strong>迈凯伦 720</strong></td><td>概率触发氮气增强</td><td>概率一动强度就差很多；现在配<b>赋能</b>，氮气充能与获得量都极高</td></tr>
-</table>
+  var WR_LO = 48, WR_HI = 52, PR_COLD = 0.5;
+  var wr = $("wr"), wrn = $("wrn"), pr = $("pr"), prn = $("prn"), own = $("own"), tier = $("tier"), sent = $("sent");
+  var activeCar = EXACT_PRESETS[0];
 
-<div class="quote">这轮看下来，策划的键盘是"<b>控强度、抬平民、稳热门</b>"三件事一起做：削了霸榜的（春风450SR），抬了保有量大的（圣骑士、布加迪黑夜之声），也给平民补给车（过载先锋/小牛/AE86）兜底。</div>
+  function clearPresetActive(){
+    document.querySelectorAll("#presetsExact button, #presetsSim button").forEach(function(b){ b.classList.remove("active"); });
+  }
+  function bindPresets(list, containerId){
+    var box = $(containerId);
+    list.forEach(function(p, idx){
+      var b = document.createElement("button");
+      b.textContent = p.n;
+      if(containerId === "presetsExact" && idx === 0) b.className = "active";
+      b.onclick = function(){
+        clearPresetActive(); b.classList.add("active");
+        activeCar = p;
+        setVals(p.wr, p.pr);
+        own.value = p.own; tier.value = p.tier; sent.value = p.sent;
+        render(false);
+      };
+      box.appendChild(b);
+    });
+  }
+  bindPresets(EXACT_PRESETS, "presetsExact");
+  bindPresets(SIM_PRESETS, "presetsSim");
 
-<h2>六、我总结的平衡方法论</h2>
-<div class="card card-purple">
-  <ol>
-    <li><b>三轴诊断：</b>永远同时看胜率（强不强）、出场率（爱不爱玩 ≈ 热度）、玩家点评（社区舆情 / 为什么），三者分开定调。</li>
-    <li><b>根因优先：</b>弱势车先问"是数值弱还是门槛高"，前者补数值，后者降门槛。</li>
-    <li><b>保护特色：</b>调强度优先动"上限 / 触发条件 / 间隔"，少动"核心机制本体"，避免毁手感。</li>
-    <li><b>分层设计：</b>调整同时照顾硬核与中低水平玩家，让后者也能体验到核心爽感（如火箭狐抬下限、强化短途）。</li>
-    <li><b>节奏与力度：</b>平均约 <b>3 周</b>一次调整是常态；不是只有"微调"——对<b>大众玩家玩得多的车</b>，必要时做<b>合理、有效</b>的调整，甚至规模稍大的改动。节奏上倾向"<b>两次小调 → 一次大调</b>"。</li>
-  </ol>
-</div>
+  function setVals(w, p){
+    wr.value = w; wrn.value = w;
+    pr.value = Math.log10(p); prn.value = p;
+  }
+  wr.oninput = function(){ wrn.value = (+wr.value).toFixed(2); clearPresetActive(); render(true); };
+  wrn.oninput = function(){ wr.value = wrn.value; clearPresetActive(); render(true); };
+  pr.oninput = function(){ prn.value = Math.pow(10, +pr.value).toFixed(2); clearPresetActive(); render(true); };
+  prn.oninput = function(){ var v = Math.max(0.01, +prn.value || 0.01); pr.value = Math.log10(v); clearPresetActive(); render(true); };
+  [own, tier, sent].forEach(function(e){ e.onchange = function(){ render(false); }; });
 
-<h2>七、运营向提案（我的运营视角）</h2>
-<div class="card card-blue">
-  <p class="big">除了看平衡，我也从<b>运营</b>角度想了几个能落地的点——每个都是"改哪里 · 怎么改 · 为什么"的结构。</p>
-</div>
+  function diagnose(w, p, o, t, s){
+    var cold = p < PR_COLD, q, tag, act = [], warn = [];
+    if(w < WR_LO && cold){
+      q = "双低象限：弱且冷"; tag = "t-red";
+      act = ["补数值、抬下限（如加快大招充能频率或涡轮极速）", "保护车辆高颜值或独有机制（如净化/硬拐），不动核心手感", "数值加强同步配合社区/活动曝光，拉回出场率"];
+    } else if(w < WR_LO){
+      q = "热门偏弱区：高影响面谨慎调优"; tag = "t-blue";
+      act = ["先核查传奇车手以上净胜率，排除新手稀释假象", "玩家基数大：采用小步快跑微调（如动力 +2 或芯片槽优化）", "优先改善空窗期自保或触发条件"];
+    } else if(w > WR_HI && !cold){
+      q = "强势且热门：第一优先级降温"; tag = "t-purple";
+      act = ["对局统治面最广，优先排入最近一轮（3 周周期）调整", "下调极速上限 / 概率充能幅度，保留核心机制手感", "同步附上清晰调整说明，平稳核心车手预期"];
+    } else if(w > WR_HI){
+      q = "强势但冷门：绝活哥车或版本铺垫"; tag = "t-purple";
+      act = ["观察为主：核实是否为高门槛绝活车手拉高胜率", "若出场率随攻略扩散快速攀升且胜率不掉，再介入微调", "排查是否涉及后续新卡池机制铺垫（参考柯尼塞格 One:1 案例）"];
+    } else if(cold){
+      q = "冷门非弱：缺记忆点或门槛高"; tag = "t-yellow";
+      act = ["不动核心数值强度，避免调成超标怪", "增加组队互动增益、随机趣味或社交梗（参考萌星凯蒂）", "降低芯片配置门槛，让平民更快开出首大（参考 AE86）"];
+    } else {
+      q = "健康平衡区间"; tag = "";
+      act = ["维持当前数值，纳入常规版本监控", "持续跟踪新上线天平/干扰车对其克制链的影响"];
+    }
+    if(o === "high" && t === "all" && w < WR_HI){
+      warn.push("保有量稀释预警：当前为「极高保有量 + 全段位混算」，新手样本极易拉低胜率（如莲花 Evija X 胜率排 #98 但机制极强），请切换至「传奇车手及以上」复核！");
+    }
+    if(s === "buff" && w > WR_HI){
+      warn.push("三轴背离提示：胜率已偏高但社区仍呼吁加强——通常是芯片门槛、起步手感或局部克制痛点，切忌直接加极速数值。");
+    }
+    if(s === "nerf" && w < WR_LO){
+      warn.push("三轴背离提示：整体胜率偏低但玩家怨言大——多见于硬控/混乱类干扰车负反馈过强，应优化受击体验而非单纯砍数值。");
+    }
+    if(s === "buff" && w <= WR_HI) act.push("舆情加权：社区加强呼声集中，可给芯片槽/手感向安抚改动提升排期优先级（参考帕加尼 Huayra）");
+    if(s === "nerf" && w >= WR_LO) act.unshift("舆情告警：社区负面反馈集中，建议提级优先处理对局挫败感");
+    return { q: q, tag: tag, act: act, warn: warn };
+  }
 
-<div class="card card-green">
-  <h3>① 皮肤产出结构：减"人物皮肤"，加"车辆皮肤"</h3>
-  <ul>
-    <li><b>现状：</b>近年<b>人物皮肤上架太多</b>。</li>
-    <li><b>建议：</b><span class="hl">减少人物皮肤产出，加大车辆皮肤的产出</span>。</li>
-    <li><b>理由：</b>对赛车游戏来说，<b>车辆皮肤直接绑定玩家最在意的"车"</b>，是核心外观资产；人物皮肤产出过剩反而稀释了玩家的付费意愿。</li>
-  </ul>
-</div>
+  var W = 560, H = 320, L = 64, R = 20, T = 18, B = 38;
+  var X = function(p){ return L + (Math.log10(p) + 2) / 3 * (W - L - R); };
+  var Y = function(w){ return T + (70 - w) / 40 * (H - T - B); };
+  function svgEl(tag, a, txt){
+    var e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for(var k in a) e.setAttribute(k, a[k]);
+    if(txt != null) e.textContent = txt;
+    return e;
+  }
 
-<div class="card card-green">
-  <h3>② 日常纪念币：从"固定发放"改成"抽奖"</h3>
-  <ul>
-    <li><b>现状：</b>每日完成任务领纪念币，是固定给（如固定 30 纪念币），玩家没期待感。</li>
-    <li><b>建议：</b>改成<b>抽奖式</b>，像"每日幸运箱"（70 活跃度那个）那样——例如：<b>95%</b> → 30 纪念币、<b>4%</b> → 60 纪念币、<b>1%</b> → 300 纪念币。</li>
-    <li><b>效果：</b>用"小概率大奖"的期待感，<span class="hl">更好地激发玩家的日活</span>。</li>
-  </ul>
-</div>
+  function render(isCustomDrag){
+    var w = +wr.value, p = Math.pow(10, +pr.value), svg = $("chart");
+    svg.innerHTML = "";
 
-<div class="card card-green">
-  <h3>③ 抽奖动画：改得更好看、更有仪式感</h3>
-  <ul>
-    <li>抽幸运箱这类<b>抽奖动画需要升级</b>，做得更美观。</li>
-    <li>对标：<b>《荒野乱斗》的"星秒惊喜"</b>、<b>《CODM》的开箱</b>——用高质量的"开箱瞬间"放大获得的爽感。</li>
-  </ul>
-</div>
+    if(isCustomDrag){
+      $("demoCarTitle").textContent = "自定义遥测参数模拟";
+      $("demoCarSub").textContent = "当前为手动滑块输入状态 ｜ 点击左侧车辆按钮可切回真实车型档案";
+    } else if(activeCar){
+      $("demoCarImg").src = activeCar.img;
+      $("demoCarImg").alt = activeCar.n;
+      $("demoCarTitle").textContent = activeCar.n;
+      $("demoCarSub").textContent = activeCar.sub;
+    }
 
-<div class="card card-green">
-  <h3>④ 充值系统：把"双倍返利"做成独立入口</h3>
-  <ul>
-    <li><b>现状：</b>双倍返利混在福利活动里（充多少领多少），入口不显眼、刺激感弱。</li>
-    <li><b>建议：</b>像 <b>《CODM》的双倍充值</b>那样，<span class="hl">单独做一个活动入口</span>，做成"限时双倍"的强刺激。</li>
-    <li><b>效果：</b>独立入口 + 限时感 → <b>更能激起玩家的购买欲望</b>。</li>
-  </ul>
-</div>
+    var zones = [
+      [X(0.01), Y(WR_LO), X(PR_COLD) - X(0.01), Y(30) - Y(WR_LO), "rgba(251,113,133,0.11)", "双低"],
+      [X(0.01), Y(WR_HI), X(PR_COLD) - X(0.01), Y(WR_LO) - Y(WR_HI), "rgba(251,191,36,0.11)", "冷门非弱"],
+      [X(0.01), Y(70), X(10) - X(0.01), Y(WR_HI) - Y(70), "rgba(192,132,252,0.11)", "强势"],
+      [X(PR_COLD), Y(WR_HI), X(10) - X(PR_COLD), Y(30) - Y(WR_HI), "rgba(56,189,248,0.09)", "热门"]
+    ];
+    zones.forEach(function(z){
+      svg.appendChild(svgEl("rect", { x: z[0], y: z[1], width: z[2], height: z[3], fill: z[4] }));
+      svg.appendChild(svgEl("text", { x: z[0] + z[2] - 8, y: z[1] + z[3] - 8, fill: "#64748b", "font-size": 12, "text-anchor": "end" }, z[5]));
+    });
+    [30, 40, 48, 50, 52, 60, 70].forEach(function(v){
+      svg.appendChild(svgEl("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: v === 50 ? "#475569" : "#1e293b", "stroke-dasharray": (v === 48 || v === 52) ? "4 4" : "" }));
+      svg.appendChild(svgEl("text", { x: L - 6, y: Y(v) + 4, fill: "#94a3b8", "font-size": 11, "text-anchor": "end" }, v + "%"));
+    });
+    [0.01, 0.1, 0.5, 1, 10].forEach(function(v){
+      svg.appendChild(svgEl("line", { y1: T, y2: H - B, x1: X(v), x2: X(v), stroke: "#1e293b", "stroke-dasharray": v === PR_COLD ? "4 4" : "" }));
+      svg.appendChild(svgEl("text", { x: X(v), y: H - B + 16, fill: "#94a3b8", "font-size": 11, "text-anchor": "middle" }, v + "%"));
+    });
+    svg.appendChild(svgEl("text", { x: (W + L) / 2, y: H - 6, fill: "#94a3b8", "font-size": 12, "text-anchor": "middle" }, "出场率（对数刻度）"));
+    svg.appendChild(svgEl("text", { x: 16, y: (H - B + T) / 2, fill: "#94a3b8", "font-size": 12, transform: "rotate(-90 16 " + (H - B + T) / 2 + ")", "text-anchor": "middle" }, "胜率"));
 
-<div class="meta">
-  数据基于官方完整公开的平衡数值整理 ｜ 榜单为 2026/9/21 最新<br>
-  跟进版本请以 @王牌竞速官方 为准。
-</div>
+    EXACT_PRESETS.forEach(function(s){
+      svg.appendChild(svgEl("circle", { cx: X(s.pr), cy: Y(s.wr), r: 4, fill: "#94a3b8" }));
+      svg.appendChild(svgEl("text", { x: X(s.pr) + 7, y: Y(s.wr) - 6, fill: "#cbd5e1", "font-size": 11 }, s.n));
+    });
 
+    var cx = X(Math.min(10, Math.max(0.01, p))), cy = Y(Math.min(70, Math.max(30, w)));
+    svg.appendChild(svgEl("circle", { cx: cx, cy: cy, r: 10, fill: "rgba(0,240,255,0.18)", stroke: "#00f0ff", "stroke-width": 2 }));
+    svg.appendChild(svgEl("circle", { cx: cx, cy: cy, r: 4, fill: "#00f0ff" }));
+
+    var d = diagnose(w, p, own.value, tier.value, sent.value);
+    var h = '<div class="q">' + (d.tag ? '<span class="tag ' + d.tag + '">系统诊断</span> ' : '') + d.q + '</div>';
+    h += '<div class="note" style="margin:4px 0 6px">当前输入：胜率 ' + w.toFixed(2) + '% ｜ 出场率 ' + p.toFixed(2) + '%</div><ul>';
+    d.act.forEach(function(a){ h += '<li>' + a + '</li>'; });
+    h += '</ul>';
+    d.warn.forEach(function(x){ h += '<div class="warn">⚠️ ' + x + '</div>'; });
+    $("out").innerHTML = h;
+  }
+  setVals(39.75, 0.14);
+  render(false);
+
+  // 3. Operations GUI Crate Simulator (95% -> 30, 4% -> 60, 1% -> 300)
+  var drawCount = 0, drawTotal = 0, busy = false;
+  $("probToggle").onclick = function(){
+    var n = $("probNote");
+    n.style.display = n.style.display === "none" ? "block" : "none";
+  };
+  function rollOnce(){
+    var r = Math.random();
+    if(r < 0.01) return { coins: 300, tier: "tier-legend", label: "🌟 传说暴击！获得 300 纪念币（1% 大奖）" };
+    if(r < 0.05) return { coins: 60, tier: "tier-epic", label: "💜 稀有双倍！获得 60 纪念币（4% 惊喜）" };
+    return { coins: 30, tier: "", label: "💠 常规保底：获得 30 纪念币（95% 档位）" };
+  }
+  function runDraw(times){
+    if(busy) return;
+    var stage = $("crateStage"), icon = $("crateIcon"), resBox = $("crateResult"), subBox = $("crateSub");
+    var skip = $("skipAnim").checked;
+    var execute = function(){
+      var batchCoins = 0, best = { coins: 0, tier: "", label: "" }, c300 = 0, c60 = 0;
+      for(var i = 0; i < times; i++){
+        var r = rollOnce();
+        batchCoins += r.coins;
+        if(r.coins === 300) c300++;
+        if(r.coins === 60) c60++;
+        if(r.coins > best.coins) best = r;
+      }
+      drawCount += times; drawTotal += batchCoins;
+      stage.className = "crate-stage " + best.tier;
+      if(times === 1){
+        resBox.textContent = best.label;
+        subBox.textContent = best.coins === 300 ? "触发全屏金光特效！用小概率惊喜强化每日登录期待感" : "保底不低于原版固定 30 币，玩家零损失感";
+      } else {
+        resBox.textContent = "十连开启完成：共获 " + batchCoins + " 纪念币";
+        subBox.textContent = "本轮命中：300币×" + c300 + " ｜ 60币×" + c60 + " ｜ 30币×" + (times - c300 - c60);
+      }
+      $("stCount").textContent = drawCount;
+      $("stTotal").textContent = drawTotal;
+      $("stAvg").textContent = (drawTotal / drawCount).toFixed(1) + " 币";
+      busy = false;
+    };
+    if(skip){ execute(); return; }
+    busy = true;
+    stage.className = "crate-stage";
+    resBox.textContent = "正在开启幸运补给箱...";
+    icon.classList.add("shaking");
+    setTimeout(function(){ icon.classList.remove("shaking"); execute(); }, 420);
+  }
+  $("btnDraw1").onclick = function(){ runDraw(1); };
+  $("btnDraw10").onclick = function(){ runDraw(10); };
+
+  // 4. Full 34-Item Garage Wall Builder
+  var ALL_CARS = [
+    ["火箭狐", "S33 双低深挖主角", "assets/cars/rocket-fox.png"],
+    ["英菲尼迪 Prototype", "同源长续航参照", "assets/cars/infiniti-proto.png"],
+    ["萌星凯蒂", "S33 冷门非弱", "assets/cars/kitty-star.png"],
+    ["凯蒂号", "S33 小幅补强", "assets/cars/kitty-cruiser.png"],
+    ["奥迪 TT RS", "S33 辅助回调", "assets/cars/audi-ttrs.png"],
+    ["爱玛 晴天", "S33 辅助回调", "assets/cars/aima-qingtian.png"],
+    ["柯尼塞格 One:1", "S33 高胜率铺垫", "assets/cars/koenigsegg-one1.png"],
+    ["至尊：啸风白虎", "S33 芯片增强", "assets/cars/chip-tiger.png"],
+    ["布加迪 Veyron", "五周年钥匙珍藏", "assets/cars/bugatti-veyron.png"],
+    ["莲花 Evija X", "五周年钥匙珍藏", "assets/cars/lotus-evija-x.png"],
+    ["狻猊", "2026 补给新车", "assets/cars/suanni.jpg", true],
+    ["罗刹", "2026 天平新车", "assets/cars/luosha.jpg", true],
+    ["寒霜冰魄", "2.37 冰冻硬控", "assets/cars/frost-soul.png"],
+    ["圣骑士", "2.37 大招动力↑", "assets/cars/paladin.png"],
+    ["帕加尼 Huayra", "2.37 芯片槽优化", "assets/cars/pagani-huayra.png"],
+    ["春风 450SR", "2.37 街头霸榜回调", "assets/cars/cfmoto-450sr.png"],
+    ["禅", "2.37 起步大招增强", "assets/cars/zen.png"],
+    ["法拉利 812", "2.37 数值加强", "assets/cars/ferrari-812.png"],
+    ["神剑号", "2.36 组排全能", "assets/cars/excalibur.png"],
+    ["布加迪 Divo", "2.37 空窗期缩短", "assets/cars/bugatti-divo.png"],
+    ["布加迪 黑夜之声", "2.37 三维加强", "assets/cars/bugatti-lvn.png"],
+    ["过载先锋", "2.37 平民减损", "assets/cars/overload-pioneer.png"],
+    ["小牛 Huracán STO", "2.37 机制改动争议", "assets/cars/lambo-huracan-sto.png"],
+    ["丰田 AE86", "2.37 降芯片门槛", "assets/cars/toyota-ae86.png"],
+    ["兰博基尼 SVJ", "2.37 机制调整", "assets/cars/lambo-svj.png"],
+    ["大众 GOLF GTI", "2.37 减耐久损耗", "assets/cars/vw-golf-gti.png"],
+    ["迈凯伦 720S", "2.37 概率氮气↑", "assets/cars/mclaren-720s.png"],
+    ["法拉利 LaFerrari", "高频净化参照", "assets/cars/ferrari-laferrari.png"],
+    ["玛莎拉蒂 Alfieri", "短途接棒参照", "assets/cars/maserati-alfieri.png"],
+    ["赵云", "短途接棒参照", "assets/cars/zhaoyun.png"],
+    ["王牌方程式 EVO", "狻猊机制参照", "assets/cars/formula-evo.png"],
+    ["保时捷 Taycan", "狻猊机制参照", "assets/cars/porsche-taycan.png"],
+    ["游龙惊鸿", "多段充能被克制", "assets/cars/youlong.png"],
+    ["以太", "多段充能被克制", "assets/cars/ether.png"],
+    ["暗夜魅影", "环境干扰克制链", "assets/cars/dark-phantom.png"],
+    ["哈迪斯", "天平位克制链", "assets/cars/hades.png"]
+  ];
+  var wall = $("garageWall");
+  ALL_CARS.forEach(function(c){
+    var d = document.createElement("div");
+    d.className = "wall-item";
+    d.setAttribute("data-lb-src", c[2]);
+    d.setAttribute("data-lb-title", c[0]);
+    d.setAttribute("data-lb-desc", "报告关联定位：" + c[1]);
+    d.innerHTML = '<div class="wi-img' + (c[3] ? ' cover' : '') + '"><img loading="lazy" src="' + c[2] + '" alt="' + c[0] + '"></div><b>' + c[0] + '</b><span>' + c[1] + '</span>';
+    wall.appendChild(d);
+  });
+
+  // 5. Global Lightbox Binding
+  var lb = $("lightbox"), lbImg = $("lbImg"), lbTitle = $("lbTitle"), lbDesc = $("lbDesc");
+  function openLb(src, title, desc){
+    lbImg.src = src; lbImg.alt = title || "";
+    lbTitle.textContent = title || "";
+    lbDesc.textContent = desc || "";
+    lb.classList.add("open");
+  }
+  document.addEventListener("click", function(e){
+    var pill = e.target.closest("[data-lb-src]");
+    if(pill){
+      openLb(pill.getAttribute("data-lb-src"), pill.getAttribute("data-lb-title"), pill.getAttribute("data-lb-desc"));
+      return;
+    }
+    var img = e.target.closest(".car-thumb img, .garage-top img, .stage-car-wrap img, .demo-hud-img img");
+    if(img){
+      openLb(img.getAttribute("src"), img.getAttribute("data-lb-title") || img.getAttribute("alt"), img.getAttribute("data-lb-desc") || "");
+    }
+  });
+  $("lbClose").onclick = function(){ lb.classList.remove("open"); };
+  lb.onclick = function(e){ if(e.target === lb) lb.classList.remove("open"); };
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape") lb.classList.remove("open"); });
+
+  // 6. Sticky Nav Highlight
+  var links = Array.prototype.slice.call(document.querySelectorAll("nav a.lk"));
+  window.addEventListener("scroll", function(){
+    var cur = "";
+    links.forEach(function(a){
+      var s = document.querySelector(a.getAttribute("href"));
+      if(s && s.getBoundingClientRect().top < 130) cur = a.getAttribute("href");
+    });
+    links.forEach(function(a){ a.classList.toggle("on", a.getAttribute("href") === cur); });
+  });
+})();
+</script>
 </body>
 </html>
