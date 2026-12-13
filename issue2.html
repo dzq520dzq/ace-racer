@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>王牌竞速 · Issue 02：2026 Q4 策划向战略解读与 2027 演进预测｜杜明阳</title>
+<meta name="description" content="《王牌竞速》2026年10月—12月策划向战略解读与2027演进预测报告：三层缓冲机制、幽兰/菊花/朱雀/玄武芯片、铸就巅峰、巅峰赛平权、永雏塔菲联动对比与2027策划优先级2×2决策矩阵。">
+<style>
+  :root {
+    --bg: #0a0d14;
+    --bg2: #111622;
+    --panel: rgba(20, 25, 38, 0.92);
+    --panel2: #1a2133;
+    --line: rgba(255, 255, 255, 0.1);
+    --line-strong: rgba(245, 158, 11, 0.45);
+    --text: #d1d5db;
+    --strong: #f9fafb;
+    --muted: #9ca3af;
+    --speed: #ef4444;
+    --speed-orange: #f97316;
+    --assist: #06b6d4;
+    --interfere: #a855f7;
+    --gold: #f59e0b;
+    --green: #10b981;
+    --cyan: #38bdf8;
+    --neon: #00f0ff;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 68px; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(ellipse 90% 45% at 50% 0%, rgba(239, 68, 68, 0.12), transparent 65%),
+      radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.08), transparent 45%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 4px);
+    color: var(--text);
+    line-height: 1.75;
+    font-size: 15px;
+    overflow-x: hidden;
+  }
+  a { color: var(--cyan); text-decoration: none; transition: .2s; }
+  a:hover { color: var(--gold); }
+  .wrap { max-width: 1140px; margin: 0 auto; padding: 0 20px; }
+
+  .curb-bar {
+    height: 4px;
+    background: repeating-linear-gradient(-45deg, var(--speed) 0px, var(--speed) 14px, #f8fafc 14px, #f8fafc 28px);
+    opacity: 0.85;
+  }
+
+  nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(10, 13, 20, 0.94);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+  }
+  nav .wrap {
+    display: flex; gap: 6px; align-items: center;
+    overflow-x: auto; white-space: nowrap; height: 56px;
+    scrollbar-width: none;
+  }
+  nav .wrap::-webkit-scrollbar { display: none; }
+  nav .brand {
+    color: var(--strong); font-weight: 800; letter-spacing: .5px;
+    margin-right: 12px; display: flex; align-items: center; gap: 8px; font-size: 15px;
+  }
+  nav .brand::before {
+    content: ""; width: 9px; height: 18px;
+    background: linear-gradient(180deg, var(--speed), var(--gold));
+    transform: skewX(-18deg); display: inline-block;
+  }
+  .issue-switch {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: #141926; border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 6px; padding: 3px; margin-right: 10px; flex-shrink: 0;
+  }
+  .issue-switch a {
+    font-size: 12px; font-weight: 700; padding: 4px 10px;
+    border-radius: 4px; color: var(--muted); white-space: nowrap;
+  }
+  .issue-switch a:hover { color: var(--strong); }
+  .issue-switch a.active {
+    color: #0a0d14;
+    background: linear-gradient(135deg, var(--gold), #fb923c);
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.35);
+  }
+  nav a.lk {
+    color: var(--muted); font-size: 13px; font-weight: 600;
+    padding: 5px 11px; border-radius: 4px; border: 1px solid transparent;
+  }
+  nav a.lk:hover, nav a.lk.on {
+    color: var(--strong);
+    background: rgba(239, 68, 68, 0.14);
+    border-color: rgba(239, 68, 68, 0.45);
+  }
+
+  /* Hero */
+  .hero {
+    position: relative; padding: 44px 0 34px;
+    border-bottom: 1px solid var(--line); overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: url("assets/ui/hero-bg.jpg") center 30% / cover no-repeat;
+    opacity: 0.34; filter: contrast(1.08) saturate(1.12);
+  }
+  .hero-mask {
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(95deg, rgba(10,13,20,0.96) 0%, rgba(10,13,20,0.82) 52%, rgba(10,13,20,0.58) 100%),
+      linear-gradient(180deg, rgba(10,13,20,0.3) 0%, rgba(10,13,20,0.88) 78%, var(--bg) 100%);
+  }
+  .hero .wrap { position: relative; z-index: 2; }
+  .hero-grid {
+    display: grid; grid-template-columns: 1.08fr 1.12fr; gap: 26px; align-items: center;
+  }
+  .race-lights {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(15, 19, 29, 0.9); border: 1px solid rgba(255,255,255,0.14);
+    padding: 4px 12px; border-radius: 4px; margin-bottom: 12px;
+    font-size: 11.5px; font-weight: 800; letter-spacing: .8px; color: var(--gold);
+  }
+  .race-lights .dots { display: inline-flex; gap: 4px; margin-right: 4px; }
+  .race-lights .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--speed); box-shadow: 0 0 6px var(--speed); }
+  .race-lights .dot.go { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .hero h1 {
+    color: var(--strong); font-size: 31px; line-height: 1.3; font-weight: 900;
+    text-shadow: 0 4px 20px rgba(0,0,0,0.75);
+  }
+  .hero h1 span {
+    background: linear-gradient(90deg, #f8fafc, var(--gold), var(--speed-orange));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero .sub { color: #cbd5e1; font-size: 14px; margin-top: 10px; }
+  .btns { margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 18px; border-radius: 4px; font-size: 13.5px; font-weight: 700;
+    border: 1px solid rgba(255,255,255,0.2); color: var(--strong);
+    background: rgba(20, 25, 38, 0.88); cursor: pointer; transition: .2s;
+    transform: skewX(-8deg);
+  }
+  .btn > span { transform: skewX(8deg); display: inline-flex; align-items: center; gap: 6px; }
+  .btn.primary {
+    background: linear-gradient(135deg, var(--speed), var(--speed-orange));
+    border-color: #fb923c; box-shadow: 0 4px 18px rgba(239, 68, 68, 0.35);
+  }
+  .btn:hover { transform: skewX(-8deg) translateY(-1px); filter: brightness(1.1); color: #fff; }
+
+  /* 巅峰赛 2v2 实测对位展台 */
+  .duel-stage {
+    background: linear-gradient(160deg, rgba(22, 28, 42, 0.94), rgba(11, 15, 24, 0.98));
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    border-radius: 10px; padding: 15px 16px;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.65);
+  }
+  .duel-stage-hd {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; font-weight: 800; color: var(--gold);
+    border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 10px;
+  }
+  .duel-cars {
+    display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center;
+  }
+  .side-pair { display: flex; flex-direction: column; gap: 8px; }
+  .car-mini {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(15, 19, 30, 0.86); border: 1px solid var(--line);
+    border-radius: 7px; padding: 7px 9px;
+  }
+  .car-mini.gold-aura {
+    background: linear-gradient(90deg, rgba(245,158,11,0.12), rgba(15,19,30,0.88));
+    border-color: rgba(245,158,11,0.35);
+  }
+  .car-mini img {
+    width: 72px; height: 44px; object-fit: cover; border-radius: 4px; flex-shrink: 0;
+  }
+  .car-mini img.contain { object-fit: contain; background: rgba(255,255,255,0.03); }
+  .car-mini .cname { font-size: 12.5px; font-weight: 800; color: var(--strong); line-height: 1.3; }
+  .car-mini .cmeta { font-size: 11px; color: var(--muted); }
+  .vs-badge {
+    font-family: Consolas, Impact, sans-serif; font-size: 17px; font-weight: 900;
+    color: var(--gold); background: rgba(239, 68, 68, 0.2);
+    border: 1px solid rgba(239, 68, 68, 0.5);
+    padding: 6px 8px; border-radius: 6px; transform: skewX(-12deg);
+  }
+  .buffer-pills {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px;
+  }
+  .b-pill {
+    background: rgba(15, 20, 32, 0.9); border: 1px solid var(--line);
+    border-radius: 6px; padding: 7px 9px; font-size: 11.5px; line-height: 1.45;
+  }
+  .b-pill b { display: block; color: var(--strong); font-size: 12px; margin-bottom: 2px; }
+
+  .tldr {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 22px;
+  }
+  .tldr .k {
+    background: rgba(18, 23, 36, 0.9); border: 1px solid var(--line);
+    border-top: 3px solid var(--speed); border-radius: 6px; padding: 13px 14px;
+  }
+  .tldr .k:nth-child(2) { border-top-color: var(--gold); }
+  .tldr .k:nth-child(3) { border-top-color: var(--assist); }
+  .tldr .k:nth-child(4) { border-top-color: var(--interfere); }
+  .tldr .k b { display: block; color: var(--strong); font-size: 13.8px; margin-bottom: 4px; }
+  .tldr .k p { font-size: 12.6px; color: var(--muted); line-height: 1.6; }
+
+  section { padding: 34px 0 14px; }
+  .sec-hd {
+    display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 18px; padding-bottom: 10px; border-bottom: 1px solid var(--line); position: relative;
+  }
+  .sec-hd::after {
+    content: ""; position: absolute; left: 0; bottom: -1px; width: 110px; height: 2px;
+    background: linear-gradient(90deg, var(--speed), var(--gold), transparent);
+  }
+  h2 { color: var(--strong); font-size: 21px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+  h2 .num {
+    font-family: Consolas, monospace; font-size: 13px; font-weight: 800; color: #fff;
+    background: linear-gradient(135deg, var(--speed), var(--speed-orange));
+    padding: 2px 9px; border-radius: 3px; transform: skewX(-12deg); display: inline-block;
+  }
+  .sec-sub { font-size: 12.5px; color: var(--muted); }
+  h3 { color: var(--gold); font-size: 16px; margin: 4px 0 8px; font-weight: 800; }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 8px; padding: 18px; margin: 12px 0;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+  .c-speed { border-left: 3px solid var(--speed); }
+  .c-assist { border-left: 3px solid var(--assist); }
+  .c-interfere { border-left: 3px solid var(--interfere); }
+  .c-gold { border-left: 3px solid var(--gold); }
+  .c-green { border-left: 3px solid var(--green); }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 3px; font-size: 11px; font-weight: 800;
+    transform: skewX(-8deg); white-space: nowrap;
+  }
+  .badge > span { transform: skewX(8deg); }
+  .b-yaoshi { background: rgba(245,158,11,0.2); color: #fde68a; border: 1px solid rgba(245,158,11,0.5); }
+  .b-speed { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.5); }
+  .b-assist { background: rgba(6,182,212,0.2); color: #67e8f9; border: 1px solid rgba(6,182,212,0.5); }
+  .b-interfere { background: rgba(168,85,247,0.2); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.5); }
+
+  ul, ol { margin: 8px 0 8px 20px; }
+  li { margin: 5px 0; }
+  .quote {
+    background: rgba(15, 19, 30, 0.85); border: 1px solid var(--line);
+    border-left: 3px solid var(--gold); border-radius: 6px;
+    padding: 12px 15px; margin: 12px 0; font-size: 13.8px;
+  }
+  .note { font-size: 12.5px; color: var(--muted); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+
+  .chip-slot-bar {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    background: rgba(12, 16, 26, 0.9); border: 1px solid var(--line);
+    border-radius: 8px; padding: 10px 12px; margin-top: 12px;
+  }
+  .chip-slot {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12px; font-weight: 700; color: var(--strong);
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12);
+    padding: 4px 8px; border-radius: 5px;
+  }
+  .chip-slot.hex { border-color: rgba(245,158,11,0.5); color: #fde68a; background: rgba(245,158,11,0.12); }
+
+  .car-strip {
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(13, 17, 27, 0.9); border: 1px solid var(--line);
+    border-radius: 8px; padding: 10px 12px; margin-top: 12px;
+  }
+  .car-strip img {
+    width: 96px; height: 58px; object-fit: cover; border-radius: 5px; flex-shrink: 0;
+  }
+  .car-strip img.contain { object-fit: contain; background: rgba(255,255,255,0.03); }
+
+  /* 性能工坊评测台 */
+  .workshop-panel {
+    background: linear-gradient(175deg, rgba(20, 26, 40, 0.95), rgba(11, 15, 24, 0.98));
+    border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 10px; padding: 20px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+  }
+  .mode-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .mode-btn {
+    background: rgba(255,255,255,0.05); border: 1px solid var(--line);
+    color: var(--muted); padding: 6px 14px; border-radius: 4px;
+    font-size: 12.8px; font-weight: 700; cursor: pointer; transition: .2s; transform: skewX(-8deg);
+  }
+  .mode-btn > span { transform: skewX(8deg); display: inline-block; }
+  .mode-btn.active, .mode-btn:hover {
+    color: #0a0d14; border-color: var(--gold);
+    background: linear-gradient(135deg, var(--gold), #fb923c);
+  }
+  .tier-row {
+    display: grid; grid-template-columns: 84px 220px 1fr 105px; gap: 14px; align-items: center;
+    padding: 12px 0; border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+  }
+  .tier-row:last-child { border-bottom: none; }
+  .tier-thumb {
+    width: 84px; height: 50px; object-fit: cover; border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.12); background: #0d121d;
+  }
+  .tier-thumb.contain { object-fit: contain; padding: 2px; }
+  .tier-name { font-size: 13.5px; font-weight: 800; color: var(--strong); }
+  .tier-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .nitro-track {
+    position: relative; height: 22px; background: #090c12;
+    border-radius: 4px; overflow: hidden; border: 1px solid rgba(255,255,255,0.12);
+    background-image: repeating-linear-gradient(90deg, transparent, transparent 19px, rgba(255,255,255,0.06) 19px, rgba(255,255,255,0.06) 20px);
+  }
+  .nitro-fill {
+    height: 100%; transition: width .5s cubic-bezier(.2,.8,.2,1);
+    display: flex; align-items: center; justify-content: flex-end; padding-right: 8px;
+    font-size: 11.5px; font-weight: 900; color: #0a0d14;
+  }
+  .nitro-boost {
+    position: absolute; top: 0; height: 100%;
+    background: repeating-linear-gradient(-45deg, rgba(0,240,255,0.75), rgba(0,240,255,0.75) 5px, rgba(6,182,212,0.25) 5px, rgba(6,182,212,0.25) 10px);
+    border-right: 2px solid var(--neon); transition: left .5s, width .5s;
+  }
+  .tier-score { text-align: right; font-family: Consolas, monospace; font-size: 13px; font-weight: 800; color: var(--gold); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 10px 0; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+  th { color: var(--gold); font-weight: 800; background: rgba(15, 19, 30, 0.85); }
+  tr:hover td { background: rgba(255, 255, 255, 0.03); }
+
+  /* 重新设计：2027 策划优先级坐标象限散点图 */
+  .matrix-wrap {
+    display: grid; grid-template-columns: 1.38fr 0.82fr; gap: 18px; align-items: stretch;
+  }
+  .coord-board {
+    position: relative;
+    background: linear-gradient(180deg, rgba(16, 21, 33, 0.96), rgba(10, 14, 22, 0.98));
+    border: 1px solid rgba(255,255,255,0.16); border-radius: 10px;
+    height: 430px; overflow: hidden;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  /* 中心十字坐标轴 */
+  .coord-axis-h {
+    position: absolute; left: 36px; right: 20px; top: 50%; height: 1px;
+    border-top: 1.5px dashed rgba(245, 158, 11, 0.4); pointer-events: none;
+  }
+  .coord-axis-v {
+    position: absolute; top: 20px; bottom: 32px; left: 50%; width: 1px;
+    border-left: 1.5px dashed rgba(245, 158, 11, 0.4); pointer-events: none;
+  }
+  .coord-label-y {
+    position: absolute; top: 10px; left: 50%; transform: translateX(8px);
+    font-size: 11px; font-weight: 800; color: var(--gold); pointer-events: none;
+  }
+  .coord-label-x {
+    position: absolute; right: 16px; top: 50%; transform: translateY(-18px);
+    font-size: 11px; font-weight: 800; color: var(--gold); pointer-events: none;
+  }
+  .q-watermark {
+    position: absolute; font-size: 11.5px; font-weight: 800; opacity: 0.55; pointer-events: none;
+    padding: 4px 8px; border-radius: 4px;
+  }
+  .qw-tl { top: 14px; left: 16px; color: var(--green); background: rgba(16,185,129,0.1); }
+  .qw-tr { top: 14px; right: 16px; color: var(--speed); background: rgba(239,68,68,0.1); }
+  .qw-bl { bottom: 12px; left: 16px; color: var(--gold); background: rgba(245,158,11,0.1); }
+  .qw-br { bottom: 12px; right: 16px; color: var(--interfere); background: rgba(168,85,247,0.1); }
+
+  .plot-pin {
+    position: absolute; transform: translate(-50%, -50%);
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(17, 23, 36, 0.96); border: 1.5px solid rgba(255,255,255,0.22);
+    border-radius: 20px; padding: 5px 11px 5px 6px;
+    font-size: 12px; font-weight: 700; color: var(--strong);
+    cursor: pointer; transition: .2s; white-space: nowrap;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.55); z-index: 3;
+  }
+  .plot-pin .p-dot {
+    width: 20px; height: 20px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 10.5px; font-weight: 900; color: #0a0d14;
+  }
+  .plot-pin:hover, .plot-pin.active {
+    border-color: var(--gold); background: rgba(30, 38, 58, 0.98);
+    transform: translate(-50%, -50%) scale(1.06);
+    box-shadow: 0 0 18px rgba(245, 158, 11, 0.45); z-index: 5;
+  }
+  .matrix-detail {
+    background: rgba(18, 23, 36, 0.95); border: 1px solid rgba(245, 158, 11, 0.35);
+    border-radius: 10px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+
+  footer {
+    border-top: 1px solid var(--line); margin-top: 36px; padding: 24px 0 42px;
+    text-align: center; font-size: 12.5px; color: var(--muted);
+  }
+
+  @media (max-width: 860px) {
+    .hero-grid, .tldr, .grid2, .grid3, .matrix-wrap { grid-template-columns: 1fr; }
+    .tldr { grid-template-columns: 1fr 1fr; }
+    .buffer-pills { grid-template-columns: 1fr; }
+    .tier-row { grid-template-columns: 64px 1fr; gap: 8px; }
+    .tier-score { grid-column: 1 / -1; text-align: left; }
+    .hero h1 { font-size: 24px; }
+    .coord-board { height: 480px; }
+    .plot-pin { font-size: 11px; padding: 4px 8px 4px 5px; }
+  }
+  @media (max-width: 520px) {
+    .tldr { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="curb-bar"></div>
+<nav><div class="wrap">
+  <span class="brand">杜明阳 · AI 产品作品集</span>
+  <div class="issue-switch" aria-label="期数切换">
+    <a href="index.html">Issue 01 · S33 诊断</a>
+    <a class="active" href="issue2.html">Issue 02 · Q4 策划战略</a>
+  </div>
+  <a class="lk" href="#overview">01 核心总论</a>
+  <a class="lk" href="#balance">02 平衡与芯片拆解</a>
+  <a class="lk" href="#tier-chart">03 性能工坊对比</a>
+  <a class="lk" href="#peak">04 铸就巅峰与巅峰赛</a>
+  <a class="lk" href="#modes">05 玩法与补给节奏</a>
+  <a class="lk" href="#collab">06 联动与 2027 推演</a>
+  <a class="lk" href="#matrix">07 决策矩阵</a>
+</div></nav>
+
+<header class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-mask"></div>
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="race-lights">
+          <span class="dots"><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot go"></i></span>
+          ACE RACER SPEED FESTIVAL // ISSUE 02 · 2026 Q4
+        </div>
+        <h1>三层缓冲重构微氪与重氪边界：<br><span>2026 Q4 策划战略与 2027 推演</span></h1>
+        <p class="sub">基于 2026 年 12 月一线高分段实测与公开版本档案 ｜ 交付对象：《王牌竞速》策划团队 ｜ 杜明阳</p>
+        <p class="note" style="margin-top:6px;color:#e2e8f0">💡 <b>独立原创声明</b>：除网站前端制作借助 AI 辅助外，报告内所有一线实测、平衡性拆解、策划思考与 2027 推演均由本人独立完成。</p>
+        <div class="btns">
+          <a class="btn primary" href="#tier-chart"><span>🏁 性能工坊强度对比</span></a>
+          <a class="btn" href="#matrix"><span>🧭 2027 策划决策象限图</span></a>
+          <a class="btn" href="index.html"><span>← 返回 Issue 01（S33 诊断）</span></a>
+        </div>
+      </div>
+
+      <!-- 巅峰赛实测对位展台：圣骑士(幽兰)+神剑号(菊花) VS 拉法+毒药 -->
+      <div class="duel-stage">
+        <div class="duel-stage-hd">
+          <span>GARAGE SHOWDOWN // 巅峰赛实测对位样本</span>
+          <span class="badge b-speed"><span>纯竞速专属场</span></span>
+        </div>
+        <div class="duel-cars">
+          <div class="side-pair">
+            <div class="car-mini">
+              <img class="contain" src="assets/cars/paladin.png" alt="圣骑士">
+              <div>
+                <div class="cname">圣骑士 · 幽兰芯片</div>
+                <div class="cmeta">王牌补给 + 至尊阁芯片</div>
+              </div>
+            </div>
+            <div class="car-mini">
+              <img class="contain" src="assets/cars/excalibur.png" alt="神剑号">
+              <div>
+                <div class="cname">神剑号 · 菊花芯片</div>
+                <div class="cmeta">老牌补给优势图主力</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="vs-badge">VS</div>
+
+          <div class="side-pair">
+            <div class="car-mini gold-aura">
+              <img class="contain" src="assets/cars/ferrari-laferrari.png" alt="法拉利 LaFerrari">
+              <div>
+                <div class="cname">法拉利 LaFerrari</div>
+                <div class="cmeta">耀世臻藏 · 泛用标杆</div>
+              </div>
+            </div>
+            <div class="car-mini gold-aura">
+              <img class="contain" src="assets/cars/lambo-veneno.png" alt="兰博基尼 Veneno 毒药">
+              <div>
+                <div class="cname">兰博基尼 Veneno（毒药）</div>
+                <div class="cmeta">耀世臻藏 · 顶氪代表</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="buffer-pills">
+          <div class="b-pill"><b>L1 专属芯片托举</b>幽兰/菊花/玄武拉升补给车</div>
+          <div class="b-pill"><b>L2 铸就巅峰补强</b>赛季抽取老车短期限时补强</div>
+          <div class="b-pill"><b>L3 巅峰赛平权</b>免费开专属芯片抗衡耀世</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tldr">
+      <div class="k"><b>🔄 延续王牌 2.0 思路</b><p>2023 年末王牌 2.0 即转向控膨胀，如今通过下位车补强（如鹤羽）与三层缓冲稳住生态。</p></div>
+      <div class="k"><b>⚖️ 精准微调与 BP 释放</b><p>道奇蝰蛇全队 BP 过高回调；方程式氮气 6s→5.2s 强化手感；鹤羽小幅回调防超模。</p></div>
+      <div class="k"><b>🏁 玩法扩容与补给节奏</b><p>地图三合一、S35 超级嘉宾、肉鸽选技获好评；Urus/奥迪纯电真车与神剑号车姬错峰。</p></div>
+      <div class="k"><b>🎯 2027 演进重心</b><p>微氪买珍宝阁皮肤拿芯片抗衡；肉鸽/三合一与融合乱斗并行；AI 辅助治理高负载掉帧。</p></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- 01 -->
+<section id="overview">
+  <div class="sec-hd">
+    <h2><span class="num">01</span>核心总论：三层缓冲机制与国服聚焦</h2>
+    <span class="sec-sub">延续王牌 2.0 控膨胀路线，构建分层托举与平权生态</span>
+  </div>
+
+  <div class="grid2">
+    <div class="card c-speed">
+      <h3>从王牌 2.0（2023 年末）延续至今的控膨胀路线</h3>
+      <p>不再单纯靠新车数值膨胀逼氪，其实早在 <b>2023 年末“王牌 2.0”大调整</b>时策划便已极力推进。当前版本中，耀世车（如拉法、飞羽流星等）依旧处于强势标杆，但策划会同步对强势车的<b>下位车</b>进行加强（如鹤羽），并落地<b>三层缓冲结构</b>：</p>
+      <ul>
+        <li><b>L1 至尊阁专属芯片托举</b>：幽兰、菊花、玄武、朱雀等专属芯片拉升老牌补给车上限。</li>
+        <li><b>L2「铸就巅峰」限时补强</b>：每赛季抽取特定老牌补给车做短期补强，避免永久加强破坏数值。</li>
+        <li><b>L3 巅峰赛专属芯片平权</b>：纯竞速场免费开放至尊阁专属芯片，保障微氪玩家竞技公平。</li>
+      </ul>
+    </div>
+
+    <div class="card c-gold">
+      <h3>海外收口：国际服停运与国服人力回流</h3>
+      <p>《王牌竞速》国际服/台港澳服已于 <b>2026 年 10 月 29 日</b>公告、<b>11 月 30 日</b>正式停运。</p>
+      <div class="quote">
+        <b>客观定性</b>：国际服本身玩家体量非常小，停运在业务盘面上属于小事；但其积极意义在于，原本分散在海外版本的一小部分策划与研发人力得以<b>回笼国服</b>，全力投入国服基本盘的平衡调优与活动迭代。
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 -->
+<section id="balance">
+  <div class="sec-hd">
+    <h2><span class="num">02</span>平衡性与性能工坊芯片拆解</h2>
+    <span class="sec-sub">专属芯片托举、道奇蝰蛇 BP 回调、方程式手感强化与三权平衡</span>
+  </div>
+
+  <div class="grid3">
+    <div class="card c-gold">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <h3 style="margin:0">1. 至尊阁专属芯片托举</h3>
+        <span class="badge b-yaoshi"><span>芯片工坊</span></span>
+      </div>
+      <p>集中加强圣骑士<b>幽兰芯片</b>、神剑号<b>菊花芯片</b>、黑曼巴<b>玄武芯片</b>、鹤羽<b>朱雀芯片</b>等，让“普通王牌补给车 + 专属芯片”达到可与<b>稀世珍宝 / 珍宝阁</b>抗衡的强度，整体仅比<b>耀世臻藏</b>低一小档。</p>
+      <div class="chip-slot-bar">
+        <span class="chip-slot">● 动力</span>
+        <span class="chip-slot">▲ 氮气/急先锋</span>
+        <span class="chip-slot">◆ 汇能/团魂</span>
+        <span class="chip-slot hex">⬢ 幽兰 / 菊花 / 玄武 / 朱雀</span>
+      </div>
+      <div class="car-strip">
+        <img class="contain" src="assets/cars/chip-tiger.png" alt="专属芯片">
+        <div>
+          <b style="color:var(--strong);font-size:13px">幽兰 / 菊花 / 玄武 / 朱雀芯片</b>
+          <div class="note">微氪通过皮肤/活动获取专属芯片，即可拉近与顶氪车的实战差距。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card c-speed">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <h3 style="margin:0">2. 精准回调与手感定向强化</h3>
+        <span class="badge b-speed"><span>竞速 &amp; BP</span></span>
+      </div>
+      <ul>
+        <li><b>防超模回调（鹤羽）</b>：对上一轮加强后直逼顶梯队标杆（对标飞羽流星层级）的<b>鹤羽（朱雀芯片）</b>小幅回调，防止单车超模。</li>
+        <li><b>强 BP 核心削弱（道奇蝰蛇）</b>：<b>道奇蝰蛇</b>在大量特定阵容中 BP 优先级、全队增益及自身对位能力过强，因此进行回调削弱，释放组排 BP 博弈空间。</li>
+        <li><b>手感强化（方程式）</b>：将<b>方程式</b>的氮气持续时长从 <b>6 秒缩减为 5.2 秒</b>，优化出弯节奏与氮气循环手感。</li>
+      </ul>
+    </div>
+
+    <div class="card c-interfere">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <h3 style="margin:0">3. 竞速 / 干扰 / 辅助三权平衡</h3>
+        <span class="badge b-interfere"><span>干扰 &amp; 辅助</span></span>
+      </div>
+      <p>近几个版本对<b>干扰车</b>强度控制克制：</p>
+      <ul>
+        <li>既不破坏正常跑图节奏（避免“全程受控坐牢”）；</li>
+        <li>又避免干扰位过弱，给予干扰玩家合理的<b>心理补偿与操作正反馈</b>；</li>
+        <li>使 3v3 组队生态链在竞速、干扰、辅助三端保持健康张力。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 03 -->
+<section id="tier-chart">
+  <div class="sec-hd">
+    <h2><span class="num">03</span>性能工坊评测台：实车梯队强度对比图</h2>
+    <span class="sec-sub">切换视角查看「至尊阁专属芯片」与「巅峰赛平权」对各品阶赛车的强度抬升</span>
+  </div>
+
+  <div class="workshop-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+      <div>
+        <b style="color:var(--strong);font-size:15.5px">各品阶实战强度指数（2026.12 一线实测模型）</b>
+        <div class="note">斜线蓝条代表「幽兰/菊花/朱雀/玄武等专属芯片」或「铸就巅峰/巅峰赛免费芯片」带来的额外强度托举</div>
+      </div>
+      <div class="mode-tabs" id="tierTabs">
+        <button class="mode-btn active" data-mode="ranked"><span>常规 3v3 排位视角</span></button>
+        <button class="mode-btn" data-mode="peak"><span>巅峰赛（免费芯片 + 优势图）视角</span></button>
+      </div>
+    </div>
+
+    <div id="tierBars"></div>
+  </div>
+</section>
+
+<!-- 04 -->
+<section id="peak">
+  <div class="sec-hd">
+    <h2><span class="num">04</span>「铸就巅峰」限时补强与巅峰赛平权</h2>
+    <span class="sec-sub">季节性抽取老车限时补强，纯竞速专属场实现微氪与重氪平权</span>
+  </div>
+
+  <div class="grid2">
+    <div class="card c-gold">
+      <h3>「铸就巅峰」：赛季老牌车限时补强机制</h3>
+      <p>策划无法一次性永久补强所有历史老车（易导致全局数值崩坏），因此在<b>「铸就巅峰」</b>玩法中，每赛季抽取特定老牌补给车进行<b>短期限时补强</b>：</p>
+      <ul>
+        <li><b>动态观测</b>：观察限时补强期间玩家的投入度、出场率与胜率反馈；</li>
+        <li><b>热度回调闭环</b>：若某车型在补强后热度或强度超出预期，后续再做小幅回调（参考此前 <b>GTR</b> 的回调路径）。</li>
+      </ul>
+    </div>
+
+    <div class="card c-assist">
+      <h3>巅峰赛（纯竞速专属场）：芯片免费平权</h3>
+      <p>巅峰赛全员限定使用竞速车，且<b>免费开放至尊阁专属芯片</b>：</p>
+      <ul>
+        <li>微氪与重氪玩家在巅峰赛中的芯片上限旗鼓相当；</li>
+        <li>装配专属芯片的老牌补给车（如<b>神剑号 + 菊花芯片</b>、<b>圣骑士 + 幽兰芯片</b>）在优势图上完全具备推翻<b>拉法、毒药</b>等耀世臻藏统治力的实战表现。</li>
+      </ul>
+      <div class="car-strip">
+        <img class="contain" src="assets/cars/excalibur.png" alt="神剑号">
+        <img class="contain" src="assets/cars/paladin.png" alt="圣骑士">
+        <div>
+          <b style="color:var(--strong);font-size:13px">神剑号（菊花）/ 圣骑士（幽兰）⚔️ 拉法 / 毒药</b>
+          <div class="note">巅峰赛优势图下，老牌补给车可正面抗衡甚至击败耀世臻藏。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 -->
+<section id="modes">
+  <div class="sec-hd">
+    <h2><span class="num">05</span>玩法扩容与补给池出车节奏</h2>
+    <span class="sec-sub">新模式缓解老图背板疲劳，真车与幻想车/车姬资产错峰投放</span>
+  </div>
+
+  <div class="grid2">
+    <div class="card c-green">
+      <h3>高反响创新玩法矩阵</h3>
+      <ul>
+        <li><b>地图三合一融合（「融合乱斗」持续更新）</b>：多张经典赛道动态融合，有效缓解老图背板疲劳。</li>
+        <li><b>S35「超级嘉宾」第三方动态 AI</b>：组队排位（9.18–11.19）引入无碰撞体积、可动态调速的第三方 AI，提升局内策略变量。</li>
+        <li><b>抽卡选技能轻度肉鸽模式</b>：作为新赛季推出的新玩法，局内抽卡赋予车辆技能，目前玩家反馈不错。</li>
+      </ul>
+    </div>
+
+    <div class="card c-speed">
+      <h3>王牌补给池：真车 × 幻想车 × 车姬复购</h3>
+      <ul>
+        <li><b>高辨识度真车穿插</b>：近期穿插推出<b>兰博基尼 Urus</b>、新款<b>奥迪纯电车型</b>等真车，配合<b>锦绣蓉城</b>新赛道与登录送 30 抽。</li>
+        <li><b>经典资产与二游化返场</b>：<b>神剑号车姬</b>（10 月 23 日诞生日开放装扮升级并返场）、莱肯等经典资产返场，配合<b>永雏塔菲</b>联动拉升二次元向消费。</li>
+      </ul>
+      <div class="car-strip">
+        <img src="assets/cars/excalibur-cheji.jpg" alt="神剑号车姬">
+        <img src="assets/cars/taffy-collab.jpg" alt="王牌竞速永雏塔菲联动">
+        <div>
+          <b style="color:var(--strong);font-size:13px">神剑号车姬 × 永雏塔菲联动</b>
+          <div class="note">车姬进阶装扮与高黏性 VUP 联动形成二游化复购与拉新双引擎。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 -->
+<section id="collab">
+  <div class="sec-hd">
+    <h2><span class="num">06</span>跨界联动对比与 2027 战略推演</h2>
+    <span class="sec-sub">买量见顶后的精准 VTuber 社群裂变与 2027 三条演化路径</span>
+  </div>
+
+  <div class="card c-assist">
+    <h3>跨界联动对比：《永雏塔菲》联动与《生死狙击2》高度同源</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>对比维度</th>
+          <th>《生死狙击2》× 永雏塔菲</th>
+          <th>《王牌竞速》× 永雏塔菲</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>档期衔接</b></td>
+          <td>2026 年 6 月 5 日 — 9 月 22 日</td>
+          <td>2026 年 10 月 16 日 — 11 月 12 日（无缝接棒）</td>
+        </tr>
+        <tr>
+          <td><b>核心内容</b></td>
+          <td>大型虚拟主播联动主题外观与社群活动</td>
+          <td>首款特殊体型时装「永雏小菲」、联动涂装/天幕、操控台与专属奖池</td>
+        </tr>
+        <tr>
+          <td><b>裂变定向</b></td>
+          <td>高黏性二次元/VTuber 社群精准破圈</td>
+          <td>规则中专门对<b>邀请 iOS 新玩家</b>叠加 <b>5 张王牌补给券</b></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="note" style="margin-top:8px"><b>战略解读</b>：泛买量见顶后，长线竞技产品共同转向高黏性 VTuber 社群精准裂变，重点补血 <b>iOS 高价值新血</b>。</p>
+  </div>
+
+  <div class="grid3">
+    <div class="card c-gold">
+      <h3>预测 1：重氪与微氪并行路径</h3>
+      <p>重氪玩家依然以<b>耀世臻藏</b>为核心体验；平民与微氪玩家可通过<b>购买珍宝阁/至尊阁皮肤获得对应专属芯片</b>，从而在实战与巅峰赛中与耀世臻藏抗衡。</p>
+    </div>
+    <div class="card c-green">
+      <h3>预测 2：肉鸽/三合一与融合乱斗并行</h3>
+      <p><b>抽卡选技能肉鸽</b>与<b>地图三合一</b>有望与如今蒸蒸日上的<b>「融合乱斗」</b>并行，成为玩家主流娱乐玩法或在赛季间轮换交替；选车界面增加 BP 克制提示与芯片一键抄作业降门槛。</p>
+    </div>
+    <div class="card c-speed">
+      <h3>预测 3：AI 提效赋能低端适配与高负载优化</h3>
+      <p>借助 AI 工具链提高性能管线优化效率：不仅加强中低端机型适配，也重点治理高配机型的特效负载卡顿（如实测 <b>iPhone 15 Pro Max 在风暴街头中间路段开大</b>时，因地图加载与大招特效过高导致的卡顿掉帧）。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 07 -->
+<section id="matrix">
+  <div class="sec-hd">
+    <h2><span class="num">07</span>2027 策划优先级 2×2 决策矩阵</h2>
+    <span class="sec-sub">点击坐标系中的气泡节点，查看 Q1–Q4 策划落地动作与预期指标</span>
+  </div>
+
+  <div class="matrix-wrap">
+    <div class="coord-board">
+      <div class="coord-axis-h"></div>
+      <div class="coord-axis-v"></div>
+      <div class="coord-label-y">▲ 生态收益 / 长线留存价值</div>
+      <div class="coord-label-x">实施成本 / 研发难度 ▶</div>
+
+      <div class="q-watermark qw-tl">P0 · 速赢高优（低成本 · 高收益）</div>
+      <div class="q-watermark qw-tr">P1 · 核心攻坚（高成本 · 高收益）</div>
+      <div class="q-watermark qw-bl">P2 · 商业化增量（低成本 · 稳变现）</div>
+      <div class="q-watermark qw-br">P3 · 长线储备（高成本 · 中长期）</div>
+
+      <!-- 坐标定位气泡节点 -->
+      <button class="plot-pin active" data-id="bp_hint" style="left:24%;top:26%">
+        <span class="p-dot" style="background:var(--green)">1</span>BP 克制提示 + 一键芯片
+      </button>
+      <button class="plot-pin" data-id="peak_loop" style="left:32%;top:40%">
+        <span class="p-dot" style="background:var(--green)">2</span>铸就巅峰 + 巅峰赛平权
+      </button>
+      <button class="plot-pin" data-id="roguelike" style="left:68%;top:24%">
+        <span class="p-dot" style="background:var(--speed)">3</span>肉鸽/三合一与融合乱斗并行
+      </button>
+      <button class="plot-pin" data-id="perf_ai" style="left:78%;top:39%">
+        <span class="p-dot" style="background:var(--speed)">4</span>AI 提效：低端适配 + 风暴街头掉帧治理
+      </button>
+      <button class="plot-pin" data-id="waifu_skin" style="left:23%;top:64%">
+        <span class="p-dot" style="background:var(--gold)">5</span>珍宝阁皮肤芯片 + 车姬复购
+      </button>
+      <button class="plot-pin" data-id="vtuber_ios" style="left:33%;top:80%">
+        <span class="p-dot" style="background:var(--gold)">6</span>VTuber 联动 + iOS 定向裂变
+      </button>
+      <button class="plot-pin" data-id="ai_guest" style="left:70%;top:66%">
+        <span class="p-dot" style="background:var(--interfere)">7</span>S35 超级嘉宾动态 AI 2.0
+      </button>
+      <button class="plot-pin" data-id="car_cadence" style="left:76%;top:82%">
+        <span class="p-dot" style="background:var(--interfere)">8</span>真车 × 幻想车全年排期
+      </button>
+    </div>
+
+    <div class="matrix-detail" id="matrixDetail"></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>《王牌竞速》策略分析网站 · Issue 02（2026.10–2026.12 策划向战略解读与 2027 演进预测）｜ 杜明阳</p>
+    <p style="margin-top:4px;color:#cbd5e1">原创声明：除网页前端代码制作借助 AI 辅助外，本报告的全部一线实测观察、策划观点、决策逻辑与推演结论均由作者本人独立思考产出。</p>
+    <p style="margin-top:6px"><a href="index.html">切换至 Issue 01（S33 平衡诊断与 AI 产品作品集）</a></p>
+  </div>
+</footer>
+
+<script>
+const TIER_DATA = {
+  ranked: [
+    { img: "assets/cars/ferrari-laferrari.png", contain: true, name: "耀世臻藏（拉法 / 毒药）", sub: "顶氪泛用标杆，全图手感与上限极稳", base: 94, boost: 0, color: "linear-gradient(90deg, #f59e0b, #fbbf24)", score: "94 / 100" },
+    { img: "assets/cars/ferrari-sf90.png", contain: true, name: "稀世珍宝 / 珍宝阁主力（法拉利 SF90 XX）", sub: "常规高分段主流中坚", base: 86, boost: 0, color: "linear-gradient(90deg, #a855f7, #c084fc)", score: "86 / 100" },
+    { img: "assets/cars/paladin.png", contain: true, name: "普通补给车 + 至尊阁芯片", sub: "圣骑士(幽兰) / 神剑号(菊花) / 黑曼巴(玄武)", base: 70, boost: 15, color: "linear-gradient(90deg, #06b6d4, #38bdf8)", score: "70 → 85" },
+    { img: "assets/cars/heyu.png", contain: true, name: "鹤羽 + 朱雀芯片（回调后）", sub: "强势车下位补强后小幅回调防超模", base: 84, boost: 0, color: "linear-gradient(90deg, #ef4444, #f97316)", score: "84 / 100" },
+    { img: "assets/cars/youlong.png", contain: true, name: "常规王牌补给车（游龙惊鸿等）", sub: "未获专属芯片或「铸就巅峰」加持", base: 68, boost: 0, color: "linear-gradient(90deg, #64748b, #94a3b8)", score: "68 / 100" }
+  ],
+  peak: [
+    { img: "assets/cars/ferrari-laferrari.png", contain: true, name: "耀世臻藏（拉法 / 毒药）", sub: "巅峰赛全图依然具备高下限", base: 92, boost: 0, color: "linear-gradient(90deg, #f59e0b, #fbbf24)", score: "92 / 100" },
+    { img: "assets/cars/excalibur.png", contain: true, name: "神剑号(菊花) / 圣骑士(幽兰)", sub: "巅峰赛免费专属芯片，优势图推翻耀世", base: 72, boost: 22, color: "linear-gradient(90deg, #ef4444, #f59e0b)", score: "72 → 94" },
+    { img: "assets/cars/ferrari-sf90.png", contain: true, name: "稀世珍宝 / 珍宝阁主力（法拉利 SF90 XX）", sub: "巅峰赛中规中矩，受优势图限制", base: 85, boost: 0, color: "linear-gradient(90deg, #a855f7, #c084fc)", score: "85 / 100" },
+    { img: "assets/cars/youlong.png", contain: true, name: "「铸就巅峰」赛季限时补强车", sub: "每赛季抽取老牌补给车短期限时补强", base: 68, boost: 17, color: "linear-gradient(90deg, #10b981, #34d399)", score: "68 → 85" },
+    { img: "assets/cars/formula-evo.png", contain: true, name: "方程式（氮气 6s → 5.2s 手感强化）", sub: "缩短单次氮气时长，优化出弯节奏与手感", base: 70, boost: 12, color: "linear-gradient(90deg, #f97316, #fb923c)", score: "70 → 82" }
+  ]
+};
+
+function renderTierBars(mode) {
+  const wrap = document.getElementById("tierBars");
+  const rows = TIER_DATA[mode] || TIER_DATA.ranked;
+  wrap.innerHTML = rows.map(r => `
+    <div class="tier-row">
+      <img class="tier-thumb ${r.contain ? "contain" : ""}" src="${r.img}" alt="${r.name}">
+      <div>
+        <div class="tier-name">${r.name}</div>
+        <div class="tier-sub">${r.sub}</div>
+      </div>
+      <div class="nitro-track">
+        <div class="nitro-fill" style="width:${r.base}%;background:${r.color}">${r.base}</div>
+        ${r.boost > 0 ? `<div class="nitro-boost" style="left:${r.base}%;width:${r.boost}%"></div>` : ""}
+      </div>
+      <div class="tier-score">${r.score}</div>
+    </div>
+  `).join("");
+}
+
+document.querySelectorAll("#tierTabs .mode-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#tierTabs .mode-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderTierBars(btn.dataset.mode);
+  });
+});
+renderTierBars("ranked");
+
+const MATRIX_ITEMS = {
+  bp_hint: {
+    badge: "P0 · Q1 优先落地",
+    title: "选车 BP 克制提示 + 芯片一键抄作业",
+    why: "新玩家与回流玩家面临车型、芯片、地图、BP、队友阵容五重门槛，决策成本极高。",
+    action: "在选车 HUD 增加轻量化「克制/被克制」角标提示，并接入高分段胜率验证的芯片一键装配方案。",
+    kpi: "降低新人排位劝退率，提升冷门对位车型的合理出场率。"
+  },
+  peak_loop: {
+    badge: "P0 · Q1 常态化",
+    title: "「铸就巅峰」+ 巅峰赛专属芯片平权闭环",
+    why: "直接永久加强老车易引发数值膨胀，「铸就巅峰」限时补强 + 巅峰赛免费芯片已验证为低风险最优解。",
+    action: "固定每赛季抽取特定老牌补给车进入「铸就巅峰」，热度超预期再做小幅回调（GTR 路径），并固化巅峰赛免费芯片。",
+    kpi: "微氪日活留存稳定，老车资产满意度提升。"
+  },
+  roguelike: {
+    badge: "P1 · Q2 核心攻坚",
+    title: "抽卡肉鸽 / 地图三合一与「融合乱斗」并行轮换",
+    why: "新赛季推出的肉鸽选技与三合一模式反馈不错，可与蒸蒸日上的「融合乱斗」形成互补娱乐矩阵。",
+    action: "推动抽卡选技肉鸽、地图三合一与融合乱斗并行，成为主流娱乐玩法或在赛季间轮换交替。",
+    kpi: "非排位娱乐模式时长占比提升，缓解老图背板疲劳。"
+  },
+  perf_ai: {
+    badge: "P1 · Q2–Q3 专项治理",
+    title: "AI 提效：低端机适配 + 高负载赛道掉帧治理",
+    why: "不仅低端机需要适配，高配机如 iPhone 15 Pro Max 在风暴街头中间路段开大时，也因地图加载与大招特效过高出现卡顿掉帧。",
+    action: "借助 AI 工具链提升渲染管线与特效分级优化效率，专项治理风暴街头等高负载路段的大招特效叠加与低端机兼容。",
+    kpi: "消除高配机特定路段开大掉帧问题，提升中低端机型帧率稳定性。"
+  },
+  waifu_skin: {
+    badge: "P2 · Q2–Q3 商业化",
+    title: "珍宝阁皮肤送专属芯片 + 车姬进阶复购",
+    why: "重氪走耀世臻藏，平民/微氪可通过购买珍宝阁/至尊阁皮肤获得专属芯片（如幽兰/菊花）从而与之抗衡；神剑号车姬亦验证二游化复购潜力。",
+    action: "持续完善“皮肤附带专属芯片”的微氪平权消费链路，并扩列高人气车姬进阶装扮。",
+    kpi: "兼顾微氪竞技公平感与非数值向高毛利外观营收。"
+  },
+  vtuber_ios: {
+    badge: "P2 · Q2–Q4 精准拉新",
+    title: "VTuber/二次元精准联动 + iOS 定向裂变",
+    why: "泛买量见顶下，《永雏塔菲》联动与《生死狙击2》同源验证了虚拟主播社群的高转化率。",
+    action: "常态化排期高黏性二次元/VTuber 联动，延续“邀请 iOS 新玩家叠加补给券”的精准渠道裂变机制。",
+    kpi: "控制单用户获客成本（CAC），持续补充 iOS 高价值新血。"
+  },
+  ai_guest: {
+    badge: "P3 · Q4 生态探索",
+    title: "S35「超级嘉宾」动态 AI 2.0 升级",
+    why: "第三方无碰撞动态 AI 在组队排位中提供了良好的对局变量。",
+    action: "基于 S35 数据反馈，引入更多样化的动态赛道事件与轻量化 AI 策略互动。",
+    kpi: "丰富组队排位局内博弈维度。"
+  },
+  car_cadence: {
+    badge: "P3 · 全年节奏把控",
+    title: "真车授权 × 幻想车全年错峰排期",
+    why: "兰博基尼 Urus、新款奥迪纯电车型与幻想车错峰投放保持了良好的审美新鲜感。",
+    action: "维持“授权真车稳固泛汽车圈基本盘 + 自制幻想车/车姬承担机制创新与二游化营收”的双轨排期。",
+    kpi: "保障全年补给池流水平稳与题材破圈。"
+  }
+};
+
+function renderMatrixDetail(id) {
+  const d = MATRIX_ITEMS[id] || MATRIX_ITEMS.bp_hint;
+  document.getElementById("matrixDetail").innerHTML = `
+    <div>
+      <span class="badge b-yaoshi" style="margin-bottom:8px"><span>${d.badge}</span></span>
+      <h3 style="color:var(--strong);font-size:17px;margin-bottom:10px">${d.title}</h3>
+      <p style="font-size:13.5px;margin-bottom:10px"><b style="color:var(--gold)">痛点与依据：</b>${d.why}</p>
+      <p style="font-size:13.5px;margin-bottom:10px"><b style="color:var(--assist)">策划落地动作：</b>${d.action}</p>
+    </div>
+    <div style="background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.35);border-radius:6px;padding:10px 12px;font-size:13px">
+      <b style="color:var(--green)">预期核心指标：</b>${d.kpi}
+    </div>
+  `;
+}
+
+document.querySelectorAll(".plot-pin").forEach(pin => {
+  pin.addEventListener("click", () => {
+    document.querySelectorAll(".plot-pin").forEach(p => p.classList.remove("active"));
+    pin.classList.add("active");
+    renderMatrixDetail(pin.dataset.id);
+  });
+});
+renderMatrixDetail("bp_hint");
+
+const navLinks = [...document.querySelectorAll("nav a.lk")];
+const sections = navLinks.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+window.addEventListener("scroll", () => {
+  const y = window.scrollY + 110;
+  let cur = sections[0]?.id;
+  for (const s of sections) if (s.offsetTop <= y) cur = s.id;
+  navLinks.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + cur));
+}, { passive: true });
+</script>
+</body>
+</html>

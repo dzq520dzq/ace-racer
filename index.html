@@ -77,6 +77,24 @@
     background: rgba(56, 189, 248, 0.12);
     border-color: rgba(56, 189, 248, 0.35);
   }
+  .issue-switch {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(15, 23, 38, 0.92);
+    border: 1px solid var(--line-strong);
+    border-radius: 7px; padding: 3px;
+    margin-right: 10px; flex-shrink: 0;
+  }
+  .issue-switch a {
+    font-size: 12px; font-weight: 700; padding: 4px 10px;
+    border-radius: 5px; color: var(--muted); white-space: nowrap;
+    transition: .2s;
+  }
+  .issue-switch a:hover { color: var(--strong); }
+  .issue-switch a.active {
+    color: #06101a;
+    background: linear-gradient(135deg, var(--neon), var(--cyan));
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
+  }
 
   /* Cinematic Hero Banner */
   .hero {
@@ -511,6 +529,10 @@
 
 <nav><div class="wrap">
   <span class="brand">杜明阳 · AI 产品作品集</span>
+  <div class="issue-switch" aria-label="期数切换">
+    <a class="active" href="index.html">Issue 01 · S33 诊断</a>
+    <a href="issue2.html">Issue 02 · Q4 策划战略 <span style="font-size:10px;opacity:.85">NEW</span></a>
+  </div>
   <a class="lk" href="#overview">01 项目概览</a>
   <a class="lk" href="#model">02 诊断模型</a>
   <a class="lk" href="#demo">03 交互 Demo</a>
@@ -532,6 +554,7 @@
         <p class="sub">以《王牌竞速》S33 赛季 &amp; 2.37 版本公开数据与 36 款实车/芯片图鉴为底座 ｜ 杜明阳 ｜ 2026</p>
         <div class="btns">
           <a class="btn primary" href="#demo">▶ 试用车库诊断 Demo</a>
+          <a class="btn" href="issue2.html" style="border-color:var(--gold);color:#fde68a">📑 第二期：2026 Q4 策划战略报告 →</a>
           <a class="btn" href="#ops">🎮 体验开箱 GUI 原型</a>
           <a class="btn" href="#ai">🤖 查看 LLM 舆情方案</a>
           <a class="btn" href="杜明阳-AI产品经理实习生简历.pdf" target="_blank">📄 个人简历 (PDF)</a>
